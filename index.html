@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CoachPass — 獨立教練扣堂 App 原型</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter & Noto Sans TC Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        canvas: '#F8F9FA',
+                        ink: '#111827',
+                    },
+                    boxShadow: {
+                        card: '0 2px 12px rgba(17, 24, 39, 0.04)',
+                        float: '0 12px 32px rgba(17, 24, 39, 0.14)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            background-color: #E9ECEF;
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 深色模式 (Dark Theme) 樣式覆蓋 */
+        #app-shell.theme-dark {
+            background-color: #0B0F17;
+            color: #F3F4F6;
+        }
+        #app-shell.theme-dark .bg-canvas {
+            background-color: #0B0F17 !important;
+        }
+        #app-shell.theme-dark .bg-white,
+        #app-shell.theme-dark .bg-white\/95 {
+            background-color: #161C28 !important;
+        }
+        #app-shell.theme-dark .bg-gray-50 {
+            background-color: #1F2636 !important;
+        }
+        #app-shell.theme-dark .bg-gray-100,
+        #app-shell.theme-dark .bg-gray-200\/70 {
+            background-color: #262E40 !important;
+        }
+        #app-shell.theme-dark .text-ink {
+            color: #F9FAFB !important;
+        }
+        #app-shell.theme-dark .text-gray-700,
+        #app-shell.theme-dark .text-gray-600 {
+            color: #CBD5E1 !important;
+        }
+        #app-shell.theme-dark .text-gray-500,
+        #app-shell.theme-dark .text-gray-400 {
+            color: #94A3B8 !important;
+        }
+        #app-shell.theme-dark .border-gray-100,
+        #app-shell.theme-dark .border-gray-200,
+        #app-shell.theme-dark .border-gray-200\/60,
+        #app-shell.theme-dark .border-gray-200\/70,
+        #app-shell.theme-dark .border-gray-200\/80 {
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        #app-shell.theme-dark input,
+        #app-shell.theme-dark select,
+        #app-shell.theme-dark textarea {
+            color: #F9FAFB !important;
+        }
+        #app-shell.theme-dark .bg-ink {
+            background-color: #F3F4F6 !important;
+            color: #0B0F17 !important;
+        }
+        #app-shell.theme-dark .bg-ink.text-white {
+            color: #0B0F17 !important;
+        }
+        #app-shell.theme-dark #toast-bar {
+            background-color: #F3F4F6 !important;
+            color: #0B0F17 !important;
+        }
+        #app-shell.theme-dark #toast-undo-btn {
+            background-color: rgba(11, 15, 23, 0.12) !important;
+            color: #0B0F17 !important;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .bottom-sheet-backdrop {
+            transition: opacity 0.25s ease;
+        }
+        .bottom-sheet-panel {
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .toast-bar {
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        /* 隱藏瀏覽器預設起格仔的時鐘圖示，保留自訂高清 SVG */
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            opacity: 0;
+            position: absolute;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-0 sm:p-6">
+
+    <!-- 手機外框容器 -->
+    <div id="app-shell" class="relative w-full sm:max-w-[410px] h-[100dvh] sm:h-[844px] bg-canvas sm:rounded-[40px] sm:border-[10px] sm:border-gray-900 shadow-2xl overflow-hidden flex flex-col">
+
+        <!-- ========================================================= -->
+        <!-- 1. ONBOARDING MODAL: 3 步 iPhone 式設定精靈 (z-50)        -->
+        <!-- ========================================================= -->
+        <div id="onboarding-modal" class="absolute inset-0 z-50 bg-canvas flex flex-col">
+            <!-- 固定頂部: 進度條 + 跳過/取消 -->
+            <div class="shrink-0 px-6 pt-6 pb-3 flex items-center justify-between border-b border-gray-200/60 bg-canvas">
+                <div class="flex items-center gap-2.5">
+                    <div class="inline-flex items-center gap-2 bg-ink text-white text-xs font-bold px-3 py-1.5 rounded-full">
+                        <span>CoachPass</span>
+                    </div>
+                    <span id="ob-step-indicator" class="text-[11px] font-semibold text-gray-400 tabular-nums">1 / 3</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="onboarding-skip-btn" type="button" onclick="skipOnboardingStep()" class="hidden text-xs font-semibold text-gray-500 hover:text-ink px-2.5 py-1 rounded-full bg-gray-200/60">
+                        跳過
+                    </button>
+                    <button id="onboarding-close-btn" type="button" onclick="closeOnboarding()" class="hidden text-xs font-semibold text-gray-500 hover:text-ink px-2.5 py-1 rounded-full bg-gray-200/60">
+                        取消
+                    </button>
+                </div>
+            </div>
+            <div class="w-full h-1 bg-gray-200/70 shrink-0">
+                <div id="ob-progress-bar" class="h-full bg-ink transition-all duration-300" style="width: 33.33%"></div>
+            </div>
+
+            <!-- STEP 1: 建立你的工作室 -->
+            <div id="ob-step-1" class="flex-1 overflow-y-auto no-scrollbar px-6 py-4 space-y-5">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight text-ink">建立你嘅工作室</h2>
+                    <p class="text-xs text-gray-500 mt-1">輸入你嘅名同稱呼，再揀選導師類型即可載入預設課程。</p>
+                </div>
+
+                <!-- 姓名與稱呼輸入 -->
+                <div class="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-card grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-gray-500">你的名字</label>
+                        <input id="ob-user-name" type="text" placeholder="例如：Alex" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink/10">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-gray-500">稱呼（留空則不顯示）</label>
+                        <input id="ob-user-title" type="text" placeholder="例如：教練 / 老師" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink/10">
+                    </div>
+                </div>
+
+                <!-- 7 種角色選擇 -->
+                <div class="space-y-2.5">
+                    <p class="text-xs font-semibold text-gray-500">選擇導師類型（7 選 1）</p>
+                    <div id="ob-role-grid" class="grid grid-cols-1 gap-2.5"></div>
+                    <!-- 其他／自訂展開輸入欄位 -->
+                    <div id="ob-custom-fields" class="hidden bg-purple-50/60 border border-purple-200/70 rounded-2xl p-4 space-y-2.5">
+                        <input id="ob-custom-role-name" type="text" placeholder="自訂職業名稱（例如：寵物美容師 / 畫畫導師）" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs text-ink focus:outline-none">
+                        <input id="ob-custom-program-name" type="text" placeholder="第一個課程項目（例如：油畫基礎班）" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs text-ink focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: 預覽／自訂你的課程項目 -->
+            <div id="ob-step-2" class="hidden flex-1 overflow-y-auto no-scrollbar px-6 py-5 space-y-5">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight text-ink">設定你嘅課程項目</h2>
+                    <p class="text-xs text-gray-500 mt-1">已經跟住你個角色預設好項目，你亦可以即時新增或者跳過先。</p>
+                </div>
+                <div id="ob-services-preview" class="space-y-2.5"></div>
+                <div class="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-card space-y-3">
+                    <p class="text-xs font-semibold text-gray-600">快速新增課程項目（可選）</p>
+                    <input id="ob-new-service-name" type="text" placeholder="項目名稱（例如：進階彈唱 / 伸展放鬆）" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink/10">
+                    <input id="ob-new-service-tags" type="text" placeholder="標籤（逗號分隔，如：和弦,節奏,視譜）" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-ink/10">
+                    <button type="button" onclick="obAddService()" class="w-full bg-gray-100 hover:bg-gray-200 text-ink text-xs font-semibold py-2.5 rounded-xl transition-colors">
+                        + 加入呢個課程項目
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3: 新增第一位學員 -->
+            <div id="ob-step-3" class="hidden flex-1 overflow-y-auto no-scrollbar px-6 py-5 space-y-5">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight text-ink">加埋你第一位學員</h2>
+                    <p class="text-xs text-gray-500 mt-1">可以而家入第一個真客，或者直接跳過先用示範數據試玩。</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-card space-y-3.5">
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-gray-500">學員姓名</label>
+                        <input id="ob-first-client-name" type="text" placeholder="例如：陳小明" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink/10">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-gray-500">WhatsApp 電話（含區號）</label>
+                        <input id="ob-first-client-phone" type="tel" placeholder="例如：85298765432" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink tabular-nums focus:outline-none focus:ring-2 focus:ring-ink/10">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-semibold text-gray-500">課程項目</label>
+                            <select id="ob-first-client-service" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-ink focus:outline-none"></select>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-semibold text-gray-500">套票總堂數</label>
+                            <input id="ob-first-client-total" type="number" min="1" value="10" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-ink tabular-nums focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部固定按鈕區 -->
+            <div class="shrink-0 px-6 py-4 bg-white border-t border-gray-100 flex items-center gap-2.5">
+                <button id="ob-back-btn" type="button" onclick="prevOnboardingStep()" class="hidden px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold py-3.5 rounded-2xl transition-all">
+                    上一步
+                </button>
+                <button id="ob-next-btn" type="button" onclick="nextOnboardingStep()" class="flex-1 bg-ink hover:bg-gray-800 active:scale-[0.98] transition-all text-white text-sm font-semibold py-3.5 rounded-2xl shadow-sm">
+                    下一步
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 2. 主內容區域 (可捲動)                                    -->
+        <!-- ========================================================= -->
+        <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar pb-24">
+
+            <!-- TAB 1: 今日 (HOME) -->
+            <section id="tab-today" class="px-5 pt-7 space-y-5">
+                <!-- 頂部問候語 + 角色膠囊 -->
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-semibold text-gray-400 tracking-wide">12月27日 · 星期日</p>
+                        <h1 id="home-greeting" class="text-2xl font-bold text-ink tracking-tight mt-0.5 truncate">早晨，Alex 教練</h1>
+                    </div>
+                    <button onclick="openOnboarding()" class="shrink-0 flex items-center gap-1.5 bg-white border border-gray-200/80 shadow-sm px-3 py-1.5 rounded-full text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
+                        <span id="home-role-emoji">🏋️</span>
+                        <span id="home-role-label">健身教練</span>
+                    </button>
+                </div>
+
+                <!-- 摘要雙卡 -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100">
+                        <p class="text-[11px] font-semibold text-gray-400">今日預約</p>
+                        <div class="flex items-baseline gap-1 mt-1.5">
+                            <span id="stat-today-count" class="text-3xl font-bold text-ink tabular-nums">3</span>
+                            <span class="text-xs text-gray-400">堂</span>
+                        </div>
+                        <p id="stat-today-done" class="text-[11px] font-medium text-emerald-600 mt-1 tabular-nums">已完成 0 堂</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100">
+                        <p class="text-[11px] font-semibold text-gray-400">本月總堂數</p>
+                        <div class="flex items-baseline gap-1 mt-1.5">
+                            <span id="stat-month-count" class="text-3xl font-bold text-ink tabular-nums">46</span>
+                            <span class="text-xs text-gray-400">堂</span>
+                        </div>
+                        <p id="stat-home-trend" class="text-[11px] font-medium text-emerald-600 mt-1 tabular-nums">↗ 較上月 +4.5%</p>
+                    </div>
+                </div>
+
+                <!-- 續費雷達橫幅 -->
+                <button id="renewal-banner" onclick="goToLowBalance()" class="hidden w-full bg-amber-50 border border-amber-200/80 rounded-2xl px-4 py-3 flex items-center justify-between text-left active:scale-[0.99] transition-transform">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-base shrink-0">⚠️</span>
+                        <span id="renewal-banner-text" class="text-xs font-semibold text-amber-900 truncate"></span>
+                    </div>
+                    <span class="text-xs font-bold text-amber-700 shrink-0 ml-2">查看 ›</span>
+                </button>
+
+                <!-- 今日名單 -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 id="lbl-today-list-title" class="text-xs font-bold text-gray-500 uppercase tracking-wider">今日預約名單</h2>
+                        <span id="lbl-today-list-hint" class="text-[11px] text-gray-400">點選時間可改期 · 點選「-1」扣堂</span>
+                    </div>
+                    <div id="today-list" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <!-- TAB 2: 學員 (CLIENTS) -->
+            <section id="tab-clients" class="hidden px-5 pt-7 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-ink tracking-tight">學員</h1>
+                        <p id="clients-subtitle" class="text-xs text-gray-400 mt-0.5 tabular-nums">共 4 位活躍學員</p>
+                    </div>
+                    <button onclick="openAddClientModal()" class="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center shadow-sm hover:bg-gray-800 active:scale-95 transition-all" aria-label="新增學員">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                    </button>
+                </div>
+
+                <!-- 搜尋框 -->
+                <div class="relative">
+                    <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.1 5.1a7.5 7.5 0 0011.55 11.55z"/></svg>
+                    <input id="client-search" type="text" oninput="renderClientsList()" placeholder="搜尋學員姓名或課程項目..." class="w-full bg-white border border-gray-200/80 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-ink placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ink/10 shadow-card">
+                </div>
+
+                <!-- 篩選膠囊 -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                    <button onclick="setClientFilter('all')" data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ink text-white shrink-0">全部</button>
+                    <button onclick="setClientFilter('low')" data-filter="low" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-gray-200 text-gray-600 shrink-0">即將續費 (剩 2 堂內)</button>
+                    <button onclick="setClientFilter('expired')" data-filter="expired" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-gray-200 text-gray-600 shrink-0">已到期</button>
+                </div>
+
+                <div id="clients-list" class="space-y-3 pt-1"></div>
+            </section>
+
+            <!-- TAB 3: 帳目與設定 (STATS & SETTINGS) -->
+            <section id="tab-stats" class="hidden px-5 pt-7 space-y-5">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <h1 id="lbl-stats-title" class="text-2xl font-bold text-ink tracking-tight">帳目與設定</h1>
+                        <p id="lbl-stats-sub" class="text-xs text-gray-400 mt-0.5">管理個人資料、課程項目與數據統計</p>
+                    </div>
+                    <!-- 淺色 / 深色 主題切換 (太陽 / 月亮 SVG 圖示) -->
+                    <div class="flex items-center bg-gray-200/70 p-0.5 rounded-xl shrink-0">
+                        <button id="theme-btn-light" onclick="setTheme('light')" class="p-1.5 rounded-lg bg-white text-ink shadow-sm transition-all" aria-label="淺色模式" title="淺色模式">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="4"/>
+                                <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+                            </svg>
+                        </button>
+                        <button id="theme-btn-dark" onclick="setTheme('dark')" class="p-1.5 rounded-lg text-gray-500 transition-all" aria-label="深色模式" title="深色模式">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 月度堂數統計圖表 -->
+                <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="text-[11px] font-semibold text-gray-400">本月授課堂數</p>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span id="stats-chart-total" class="text-2xl font-bold text-ink tabular-nums">46</span>
+                                <span id="stats-trend-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums bg-emerald-50 text-emerald-700">↗ 較上月 +4.5%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center bg-gray-100 p-0.5 rounded-xl shrink-0">
+                            <button id="range-btn-5m" onclick="setChartRange('5m')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-ink shadow-sm transition-all">5個月</button>
+                            <button id="range-btn-1y" onclick="setChartRange('1y')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-500 transition-all">今年</button>
+                        </div>
+                    </div>
+                    <div id="monthly-chart-scroll" class="overflow-x-auto no-scrollbar">
+                        <div id="monthly-chart" class="flex items-end justify-between gap-2 h-36 pt-4"></div>
+                    </div>
+                </div>
+
+                <!-- 我的課程項目 -->
+                <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-ink">我的課程項目</h3>
+                            <p class="text-[11px] text-gray-400 mt-0.5">MEMBER PASS 卡面會跟隨項目配色</p>
+                        </div>
+                        <button onclick="openAddServiceModal()" class="bg-ink hover:bg-gray-800 text-white text-xs font-semibold px-3 py-1.5 rounded-full transition-colors">
+                            + 新增項目
+                        </button>
+                    </div>
+                    <div id="services-list" class="space-y-2.5"></div>
+                </div>
+
+                <!-- 個人資料與角色 -->
+                <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-ink">個人資料</h3>
+                        <button onclick="openResetRoleWarning()" class="text-xs font-semibold text-blue-600 hover:text-blue-700">重選導師角色</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-semibold text-gray-500">顯示名稱</label>
+                            <input id="settings-user-name" type="text" oninput="onProfileChange()" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm text-ink focus:outline-none">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-semibold text-gray-500">稱呼（可留空）</label>
+                            <input id="settings-user-title" type="text" oninput="onProfileChange()" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm text-ink focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 資料與備份 -->
+                <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-ink">資料與備份</h3>
+                        <p class="text-[11px] text-gray-400 mt-0.5">免登入即時使用，可隨時匯出備份檔保存</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="exportBackupJSON()" class="bg-ink text-white text-xs font-semibold py-2.5 rounded-xl hover:bg-gray-800 transition-colors">
+                            匯出備份 (.json)
+                        </button>
+                        <label class="bg-gray-100 hover:bg-gray-200 text-ink text-xs font-semibold py-2.5 rounded-xl text-center cursor-pointer transition-colors">
+                            匯入還原
+                            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- 3. 浮動 Undo 提示條 (5 秒自動淡出, z-40)                  -->
+        <!-- ========================================================= -->
+        <div id="toast-bar" class="toast-bar opacity-0 translate-y-4 pointer-events-none absolute left-4 right-4 bottom-20 z-40 bg-ink text-white rounded-2xl px-4 py-3 shadow-float flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="toast-icon" class="text-sm shrink-0">✓</span>
+                <span id="toast-text" class="text-xs font-semibold truncate">已扣除 1 堂</span>
+            </div>
+            <button id="toast-undo-btn" onclick="undoLastDeduct()" class="hidden shrink-0 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition-colors">
+                復原 +1
+            </button>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 4. 底部導航列 (z-30)                                      -->
+        <!-- ========================================================= -->
+        <nav class="absolute bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-gray-200/70 px-6 py-2.5 flex items-center justify-around">
+            <button onclick="switchTab('today')" data-tab="today" class="nav-btn flex flex-col items-center gap-1 text-ink px-4 py-1">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="17" rx="3"/>
+                    <path stroke-linecap="round" d="M8 2v4M16 2v4M3 10h18"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 15l2 2 4-4"/>
+                </svg>
+                <span class="text-[10px] font-bold">今日</span>
+            </button>
+            <button onclick="switchTab('clients')" data-tab="clients" class="nav-btn flex flex-col items-center gap-1 text-gray-400 px-4 py-1">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="9" cy="8" r="3.5"/>
+                    <path stroke-linecap="round" d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
+                    <circle cx="17" cy="9.5" r="2.5"/>
+                    <path stroke-linecap="round" d="M17.5 14c2 .4 3.5 2.2 3.5 4.5"/>
+                </svg>
+                <span class="text-[10px] font-bold">學員</span>
+            </button>
+            <button onclick="switchTab('stats')" data-tab="stats" class="nav-btn flex flex-col items-center gap-1 text-gray-400 px-4 py-1">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" d="M4 20h16"/>
+                    <rect x="5.5" y="12" width="3" height="8" rx="1"/>
+                    <rect x="10.5" y="6" width="3" height="14" rx="1"/>
+                    <rect x="15.5" y="9" width="3" height="11" rx="1"/>
+                </svg>
+                <span class="text-[10px] font-bold">帳目</span>
+            </button>
+        </nav>
+
+        <!-- ========================================================= -->
+        <!-- 5. 扣堂確認 Bottom Sheet (z-50)                           -->
+        <!-- ========================================================= -->
+        <div id="deduct-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
+            <div onclick="closeDeductModal()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
+            <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] max-h-[85vh] flex flex-col shadow-2xl">
+                <div class="shrink-0 px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-ink">已扣除 1 堂</h3>
+                            <p id="deduct-subtitle" class="text-xs text-gray-500 mt-0.5 tabular-nums"></p>
+                        </div>
+                    </div>
+                    <button onclick="closeDeductModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto no-scrollbar px-6 py-4 space-y-4">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold text-gray-500">今日上堂項目（可選）</span>
+                            <span id="deduct-selected-note" class="text-[11px] font-semibold text-emerald-600"></span>
+                        </div>
+                        <div id="deduct-quick-chips" class="flex flex-wrap gap-2"></div>
+                        <input id="deduct-custom-note" type="text" oninput="onCustomNoteInput()" placeholder="輸入自訂項目或簡短備註..." class="hidden w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink/10">
+                    </div>
+                    <div class="bg-gray-50 border border-gray-200/70 rounded-2xl p-3.5 space-y-1.5">
+                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">WhatsApp 訊息預覽</p>
+                        <p id="deduct-whatsapp-preview" class="text-xs text-gray-700 whitespace-pre-line leading-relaxed"></p>
+                    </div>
+                </div>
+                <div class="shrink-0 px-6 py-4 border-t border-gray-100 bg-white flex items-center gap-2">
+                    <button onclick="undoLastDeduct(); closeDeductModal();" class="px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold py-3 rounded-2xl transition-colors">復原</button>
+                    <button onclick="closeDeductModal()" class="px-4 bg-gray-100 hover:bg-gray-200 text-ink text-xs font-semibold py-3 rounded-2xl transition-colors">完成</button>
+                    <button onclick="sendDeductWhatsApp()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-3 rounded-2xl transition-colors">發送 WhatsApp 確認</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 6. 學員專屬檔案 Bottom Sheet (z-50)                       -->
+        <!-- ========================================================= -->
+        <div id="client-detail-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
+            <div onclick="closeClientDetail()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
+            <div class="bottom-sheet-panel translate-y-full relative bg-canvas rounded-t-[28px] max-h-[90vh] flex flex-col shadow-2xl">
+                <div class="shrink-0 px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-200/60 bg-white rounded-t-[28px]">
+                    <h3 class="text-base font-bold text-ink">學員專屬檔案</h3>
+                    <div class="flex items-center gap-2">
+                        <button id="detail-edit-toggle-btn" onclick="toggleDetailEditMode()" class="text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-full transition-colors">編輯</button>
+                        <button onclick="closeClientDetail()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-4">
+                    <!-- MEMBER PASS 卡片 -->
+                    <div id="pass-card" class="rounded-[24px] p-5 text-white shadow-float space-y-6" style="background: linear-gradient(135deg, #111827, #374151);">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <p class="text-[10px] font-bold tracking-[0.18em] text-white/60">MEMBER PASS</p>
+                                <h2 id="pass-client-name" class="text-xl font-bold mt-1">陳大文</h2>
+                                <p id="pass-course-name" class="text-xs text-white/75 mt-0.5">1-on-1 私人訓練</p>
+                            </div>
+                            <span id="pass-coach-badge" class="text-[11px] font-semibold bg-white/15 px-2.5 py-1 rounded-full">Alex 教練</span>
+                        </div>
+                        <div class="flex items-end justify-between">
+                            <div>
+                                <p class="text-[10px] text-white/70">剩餘堂數</p>
+                                <p class="tabular-nums mt-0.5"><span id="pass-remaining" class="text-3xl font-bold">8</span><span id="pass-total" class="text-xs text-white/70 ml-1">/ 10 堂</span></p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] text-white/70">套票有效期</p>
+                                <p id="pass-expiry" class="text-xs font-semibold tabular-nums mt-0.5">2027-03-31</p>
+                            </div>
+                        </div>
+                        <p id="pass-powered-by" class="hidden text-center text-[10px] text-white/50 pt-1">Powered by CoachPass</p>
+                    </div>
+
+                    <!-- 聯絡電話與 WhatsApp 快捷列 -->
+                    <div class="bg-white rounded-2xl p-3.5 shadow-card border border-gray-100 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">聯絡電話</p>
+                            <p id="detail-client-phone" class="text-sm font-bold text-ink tabular-nums mt-0.5 truncate">85291234567</p>
+                        </div>
+                        <button onclick="openClientWhatsApp()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors active:scale-95">
+                            <span>WhatsApp</span>
+                        </button>
+                    </div>
+
+                    <!-- 手動編輯學員套票面板 -->
+                    <div id="detail-edit-panel" class="hidden bg-white rounded-2xl p-4 shadow-card border border-amber-200/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold text-ink">手動修正套票資料</h4>
+                            <span class="text-[11px] text-amber-600 font-medium">即時生效</span>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-semibold text-gray-500">WhatsApp 電話（含區號）</label>
+                            <input id="edit-client-phone" type="tel" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm text-ink tabular-nums focus:outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="space-y-1">
+                                <label class="text-[11px] font-semibold text-gray-500">剩餘堂數</label>
+                                <input id="edit-client-remaining" type="number" min="0" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm text-ink tabular-nums focus:outline-none">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[11px] font-semibold text-gray-500">總堂數</label>
+                                <input id="edit-client-total" type="number" min="1" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm text-ink tabular-nums focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-semibold text-gray-500">套票有效期</label>
+                            <input id="edit-client-expiry" type="date" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm text-ink tabular-nums focus:outline-none">
+                        </div>
+                        <div class="flex gap-2 pt-1">
+                            <button onclick="toggleDetailEditMode()" class="flex-1 bg-gray-100 text-gray-600 text-xs font-semibold py-2.5 rounded-xl">取消</button>
+                            <button onclick="saveDetailEdits()" class="flex-1 bg-ink text-white text-xs font-semibold py-2.5 rounded-xl">儲存修改</button>
+                        </div>
+                    </div>
+
+                    <!-- 操作按鈕 -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="copyClientLink()" class="bg-ink text-white text-xs font-semibold py-3 rounded-2xl hover:bg-gray-800 transition-colors">
+                            複製專屬查詢 Link
+                        </button>
+                        <button id="preview-mode-btn" onclick="toggleClientPreviewMode()" class="bg-white border border-gray-200 text-ink text-xs font-semibold py-3 rounded-2xl hover:bg-gray-50 transition-colors">
+                            預覽學員視角
+                        </button>
+                    </div>
+                    <button onclick="downloadICSForActiveDetail()" class="w-full bg-blue-50 text-blue-700 border border-blue-200/70 text-xs font-semibold py-2.5 rounded-2xl hover:bg-blue-100 transition-colors">
+                        📅 加入手機行事曆 (.ics · 含 15 分鐘前提醒)
+                    </button>
+                    <button id="detail-undo-btn" onclick="undoFromDetailModal()" class="hidden w-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold py-2.5 rounded-2xl hover:bg-emerald-100 transition-colors">
+                        ↩ 復原今日扣堂 (+1)
+                    </button>
+
+                    <!-- 上堂紀錄時間軸 -->
+                    <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
+                        <h4 class="text-xs font-bold text-gray-500">近期上堂紀錄</h4>
+                        <div id="detail-timeline" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 7. 新增學員 Bottom Sheet (z-50, 固定底部確認掣)           -->
+        <!-- ========================================================= -->
+        <div id="add-client-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
+            <div onclick="closeAddClientModal()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
+            <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] max-h-[88vh] flex flex-col shadow-2xl">
+                <div class="shrink-0 px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+                    <h3 class="text-base font-bold text-ink">新增學員與套票</h3>
+                    <button onclick="closeAddClientModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto no-scrollbar px-6 py-4 space-y-3.5">
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-gray-500">學員姓名</label>
+                        <input id="new-client-name" type="text" placeholder="例如：張嘉俊" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-gray-500">WhatsApp 電話（含區號）</label>
+                        <input id="new-client-phone" type="tel" placeholder="85291234567" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink tabular-nums focus:outline-none">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-gray-500">課程項目</label>
+                        <select id="new-client-service" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none"></select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-semibold text-gray-500">套票總堂數</label>
+                            <input id="new-client-total" type="number" min="1" value="10" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink tabular-nums focus:outline-none">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-semibold text-gray-500">上堂時間</label>
+                            <input id="new-client-time" type="time" value="19:00" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink tabular-nums focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-gray-500">套票到期日</label>
+                        <input id="new-client-expiry" type="date" value="2027-03-31" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink tabular-nums focus:outline-none">
+                    </div>
+                </div>
+                <div class="shrink-0 px-6 py-4 border-t border-gray-100 bg-white">
+                    <button onclick="submitNewClient()" class="w-full bg-ink hover:bg-gray-800 text-white text-sm font-semibold py-3.5 rounded-2xl shadow-sm transition-all">
+                        確認新增學員
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 8. 修改時間 & 加入行事曆 Bottom Sheet (z-50)              -->
+        <!-- ========================================================= -->
+        <div id="time-picker-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
+            <div onclick="closeTimePicker()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
+            <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] p-6 space-y-4 shadow-2xl">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-ink">修改預約時間</h3>
+                        <p id="tp-subtitle" class="text-xs text-gray-500 mt-0.5"></p>
+                    </div>
+                    <button onclick="closeTimePicker()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="relative flex items-center bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3.5">
+                    <div class="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/>
+                        </svg>
+                    </div>
+                    <input id="tp-input" type="time" class="relative z-10 flex-1 bg-transparent text-center text-3xl font-bold text-ink tabular-nums focus:outline-none">
+                </div>
+                <button onclick="downloadICSFromTimePicker()" class="w-full bg-blue-50 text-blue-700 border border-blue-200/70 text-xs font-semibold py-3 rounded-2xl hover:bg-blue-100 transition-colors">
+                    加入手機行事曆 (.ics · 含 15 分鐘前提醒)
+                </button>
+                <button onclick="saveTimePicker()" class="w-full bg-ink hover:bg-gray-800 text-white text-sm font-semibold py-3.5 rounded-2xl shadow-sm transition-colors">
+                    儲存新時間
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 8.5 重選角色警告彈窗 (z-50)                               -->
+        <!-- ========================================================= -->
+        <div id="reset-role-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-6">
+            <div onclick="closeResetRoleWarning()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>
+            <div class="relative bg-white rounded-[28px] p-6 w-full max-w-[320px] shadow-2xl space-y-4 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                    </svg>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-base font-bold text-ink">重選導師角色？</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">切換角色會重設目前的課程項目及示範學員名單，原有未備份的資料將會被覆蓋。</p>
+                </div>
+                <button onclick="exportBackupJSON()" class="w-full bg-gray-100 hover:bg-gray-200 text-ink text-xs font-semibold py-2.5 rounded-xl transition-colors">
+                    先匯出備份 (.json)
+                </button>
+                <div class="flex gap-2.5">
+                    <button onclick="closeResetRoleWarning()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold py-3 rounded-2xl transition-colors">取消</button>
+                    <button onclick="confirmResetRole()" class="flex-1 bg-red-500 hover:bg-red-600 text-white text-xs font-semibold py-3 rounded-2xl transition-colors">繼續重選</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 9. 新增課程項目 Bottom Sheet (z-50)                       -->
+        <!-- ========================================================= -->
+        <div id="add-service-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
+            <div onclick="closeAddServiceModal()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
+            <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] max-h-[85vh] flex flex-col shadow-2xl">
+                <div class="shrink-0 px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+                    <h3 class="text-base font-bold text-ink">新增課程項目</h3>
+                    <button onclick="closeAddServiceModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto no-scrollbar px-6 py-4 space-y-4">
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-gray-500">項目名稱</label>
+                        <input id="new-service-name" type="text" placeholder="例如：高強度間歇訓練 HIIT" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-gray-500">快速標籤（逗號分隔）</label>
+                        <input id="new-service-tags" type="text" placeholder="例如：熱身, 核心, 爆汗" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[11px] font-semibold text-gray-500">MEMBER PASS 卡片配色</label>
+                        <div id="color-picker-grid" class="flex items-center gap-3"></div>
+                    </div>
+                </div>
+                <div class="shrink-0 px-6 py-4 border-t border-gray-100 bg-white">
+                    <button onclick="submitNewService()" class="w-full bg-ink text-white text-sm font-semibold py-3.5 rounded-2xl">
+                        確認新增項目
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // =========================================================
+        // 狀態與配色設定
+        // =========================================================
+        const COLOR_PALETTES = [
+            { id: 'charcoal', label: '炭黑', dot: '#111827', gradient: 'linear-gradient(135deg, #111827, #374151)' },
+            { id: 'forest',   label: '墨綠', dot: '#065F46', gradient: 'linear-gradient(135deg, #064E3B, #047857)' },
+            { id: 'slate',    label: '霧霾藍', dot: '#334155', gradient: 'linear-gradient(135deg, #1E293B, #475569)' },
+            { id: 'burgundy', label: '深酒紅', dot: '#7F1D1D', gradient: 'linear-gradient(135deg, #450A0A, #991B1B)' },
+            { id: 'terracotta', label: '暖陶土', dot: '#9A3412', gradient: 'linear-gradient(135deg, #7C2D12, #C2410C)' }
+        ];
+
+        const ROLE_PRESETS = {
+            fitness: {
+                emoji: '🏋️', label: '健身教練', defaultTitle: '教練', desc: '1-on-1 私人訓練 · 體能減脂',
+                services: [
+                    { id: 's1', name: '1-on-1 私人訓練', colorId: 'charcoal', tags: ['上胸', '背+二頭', '下身／練腿', '核心 Core'] },
+                    { id: 's2', name: '體態調整與伸展', colorId: 'forest', tags: ['肩頸放鬆', '下背伸展', '筋膜放鬆'] }
+                ],
+                clients: [
+                    { id: 'c1', name: '陳大文', phone: '85291234567', serviceId: 's1', course: '1-on-1 私人訓練', time: '10:00', total: 10, remaining: 8, expiry: '2027-03-31', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月20日', note: '完成課堂 · 背+二頭', type: 'lesson' }, { date: '12月10日', note: '購買 10 堂套票', type: 'purchase' }] },
+                    { id: 'c2', name: '林嘉欣', phone: '85298765432', serviceId: 's2', course: '體態調整與伸展', time: '14:30', total: 12, remaining: 2, expiry: '2027-01-31', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月21日', note: '完成課堂 · 肩頸放鬆', type: 'lesson' }] },
+                    { id: 'c3', name: '黃浩然', phone: '85261239876', serviceId: 's1', course: '1-on-1 私人訓練', time: '19:00', total: 10, remaining: 1, expiry: '2027-01-15', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月18日', note: '完成課堂 · 下身／練腿', type: 'lesson' }] },
+                    { id: 'c4', name: '李美玲', phone: '85293334444', serviceId: 's2', course: '體態調整與伸展', time: '16:00', total: 8, remaining: 0, expiry: '2026-12-20', todayBooked: false, todayDoneCount: 0, history: [{ date: '12月05日', note: '完成最後 1 堂', type: 'lesson' }] }
+                ]
+            },
+            pilates: {
+                emoji: '🧘‍♀️', label: 'Pilates 老師', defaultTitle: '老師', desc: 'Reformer 塑形 · Mat Pilates',
+                services: [
+                    { id: 's1', name: 'Reformer 私人課', colorId: 'forest', tags: ['核心穩定', '骨盆控制', '腿部塑形', '伸展'] },
+                    { id: 's2', name: 'Mat Pilates 墊上', colorId: 'slate', tags: ['呼吸控制', '背部強化', '姿勢矯正'] }
+                ],
+                clients: [
+                    { id: 'c1', name: '林嘉欣', phone: '85298765432', serviceId: 's1', course: 'Reformer 私人課', time: '11:00', total: 12, remaining: 8, expiry: '2027-03-15', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月22日', note: '完成課堂 · 核心穩定', type: 'lesson' }] },
+                    { id: 'c2', name: '張曼玉', phone: '85294445555', serviceId: 's2', course: 'Mat Pilates 墊上', time: '16:00', total: 10, remaining: 2, expiry: '2027-01-20', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月19日', note: '完成課堂 · 姿勢矯正', type: 'lesson' }] }
+                ]
+            },
+            music: {
+                emoji: '🎸', label: '結他／音樂老師', defaultTitle: '老師', desc: '結他 · 鋼琴 · 唱歌 · 樂理',
+                services: [
+                    { id: 's1', name: '結他個別課', colorId: 'terracotta', tags: ['基礎和弦', '指彈技巧', '節奏感', '視譜練習'] },
+                    { id: 's2', name: '樂理進修', colorId: 'slate', tags: ['音階', '聽力訓練', '和聲分析'] }
+                ],
+                clients: [
+                    { id: 'c1', name: '吳家樂', phone: '85292221111', serviceId: 's1', course: '結他個別課', time: '16:00', total: 8, remaining: 2, expiry: '2027-01-30', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月20日', note: '完成課堂 · 指彈技巧', type: 'lesson' }] },
+                    { id: 'c2', name: '周柏豪', phone: '85295556666', serviceId: 's1', course: '結他個別課', time: '17:30', total: 10, remaining: 6, expiry: '2027-03-15', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月21日', note: '完成課堂 · 基礎和弦', type: 'lesson' }] }
+                ]
+            },
+            tennis: {
+                emoji: '🎾', label: '私人網球教練', defaultTitle: '教練', desc: '1-on-1 技術 · 實戰對打',
+                services: [
+                    { id: 's1', name: '網球個別指導', colorId: 'forest', tags: ['發球練習', '正手抽擊', '反手調整', '腳步訓練'] }
+                ],
+                clients: [
+                    { id: 'c1', name: '何偉豪', phone: '85296667777', serviceId: 's1', course: '網球個別指導', time: '09:00', total: 10, remaining: 7, expiry: '2027-04-01', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月22日', note: '完成課堂 · 發球練習', type: 'lesson' }] }
+                ]
+            },
+            physio: {
+                emoji: '🩺', label: '物理治療／伸展', defaultTitle: '治療師', desc: '徒手治療 · 運動復康',
+                services: [
+                    { id: 's1', name: '運動復康評估', colorId: 'slate', tags: ['關節鬆動', '肌力評估', '拉筋放鬆'] }
+                ],
+                clients: [
+                    { id: 'c1', name: '鄭伊健', phone: '85297778888', serviceId: 's1', course: '運動復康評估', time: '15:00', total: 8, remaining: 5, expiry: '2027-03-01', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月18日', note: '完成課堂 · 關節鬆動', type: 'lesson' }] }
+                ]
+            },
+            swim: {
+                emoji: '🏊', label: '游泳／跑步教練', defaultTitle: '教練', desc: '泳姿改良 · 長跑配速',
+                services: [
+                    { id: 's1', name: '自由式改良課', colorId: 'slate', tags: ['換氣節奏', '划水動作', '打腿訓練'] }
+                ],
+                clients: [
+                    { id: 'c1', name: '歐鎧淳', phone: '85298889999', serviceId: 's1', course: '自由式改良課', time: '08:00', total: 10, remaining: 4, expiry: '2027-02-28', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月21日', note: '完成課堂 · 換氣節奏', type: 'lesson' }] }
+                ]
+            },
+            custom: {
+                emoji: '✨', label: '其他／自訂導師', defaultTitle: '', desc: '寵物美容 · 畫畫 · 任何一對一服務',
+                services: [
+                    { id: 's1', name: '自訂個別課程', colorId: 'burgundy', tags: ['基礎練習', '重點指導', '進階技巧'] }
+                ],
+                clients: [
+                    { id: 'c1', name: '示範學員', phone: '85290000000', serviceId: 's1', course: '自訂個別課程', time: '18:00', total: 10, remaining: 9, expiry: '2027-06-30', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月20日', note: '購買 10 堂套票', type: 'purchase' }] }
+                ]
+            }
+        };
+
+        let currentRoleId = 'fitness';
+        let pendingRoleId = 'fitness';
+        let customRoleLabel = '自訂導師';
+        let userName = 'Alex';
+        let userTitle = '教練';
+        let hasCompletedOnboarding = false;
+        let onboardingStep = 1;
+
+        let services = JSON.parse(JSON.stringify(ROLE_PRESETS.fitness.services));
+        let clients = JSON.parse(JSON.stringify(ROLE_PRESETS.fitness.clients));
+
+        let clientFilter = 'all';
+        let activeDeductClientId = null;
+        let activeDetailClientId = null;
+        let activeTimePickerClientId = null;
+        let selectedQuickNote = '';
+        let isCustomNoteActive = false;
+        let isClientPreviewMode = false;
+        let isDetailEditMode = false;
+        let selectedNewServiceColor = 'charcoal';
+        let lastDeductAction = null;
+        let toastTimer = null;
+
+        let chartRange = '5m';
+        const baseYearMonthlyCounts = [28, 34, 30, 39, 36, 42, 35, 32, 38, 41, 44]; // 1-11月
+
+        let currentTheme = 'light';
+
+        // =========================================================
+        // LocalStorage 自動存檔 / 讀取
+        // =========================================================
+        const STORAGE_KEY = 'coachpass_v1_state';
+
+        function saveState() {
+            try {
+                const payload = {
+                    currentRoleId,
+                    customRoleLabel,
+                    userName,
+                    userTitle,
+                    hasCompletedOnboarding,
+                    currentTheme,
+                    services,
+                    clients
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                console.warn('LocalStorage 儲存失敗:', e);
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                if (data.currentRoleId) currentRoleId = data.currentRoleId;
+                if (data.customRoleLabel) customRoleLabel = data.customRoleLabel;
+                if (data.userName) userName = data.userName;
+                if (data.userTitle !== undefined) userTitle = data.userTitle;
+                if (typeof data.hasCompletedOnboarding === 'boolean') {
+                    hasCompletedOnboarding = data.hasCompletedOnboarding;
+                }
+                if (data.currentTheme) currentTheme = data.currentTheme;
+                if (Array.isArray(data.services) && data.services.length) services = data.services;
+                if (Array.isArray(data.clients)) clients = data.clients;
+                return true;
+            } catch (e) {
+                console.warn('LocalStorage 讀取失敗:', e);
+                return false;
+            }
+        }
+
+        function setTheme(theme, silent = false) {
+            currentTheme = theme;
+            const shell = document.getElementById('app-shell');
+            shell.classList.toggle('theme-dark', theme === 'dark');
+            document.getElementById('theme-btn-light').className = theme === 'light'
+                ? 'p-1.5 rounded-lg bg-white text-ink shadow-sm transition-all'
+                : 'p-1.5 rounded-lg text-gray-500 transition-all';
+            document.getElementById('theme-btn-dark').className = theme === 'dark'
+                ? 'p-1.5 rounded-lg bg-white text-ink shadow-sm transition-all'
+                : 'p-1.5 rounded-lg text-gray-500 transition-all';
+            saveState();
+            if (!silent) showToast(theme === 'dark' ? '已切換為深色模式' : '已切換為淺色模式', theme === 'dark' ? '🌙' : '☀️');
+        }
+
+        function exportBackupJSON() {
+            const payload = {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                profile: { userName, userTitle, currentRoleId, customRoleLabel },
+                services,
+                clients
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `CoachPass-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+            link.click();
+            showToast('已匯出備份檔 (.json)', '💾');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    if (data.profile) {
+                        userName = data.profile.userName || userName;
+                        userTitle = data.profile.userTitle ?? userTitle;
+                        currentRoleId = data.profile.currentRoleId || currentRoleId;
+                        customRoleLabel = data.profile.customRoleLabel || customRoleLabel;
+                    }
+                    if (Array.isArray(data.services) && data.services.length) services = data.services;
+                    if (Array.isArray(data.clients)) clients = data.clients;
+                    saveState();
+                    updateProfileDisplay();
+                    renderTodayView();
+                    renderClientsList();
+                    renderServicesList();
+                    renderMonthlyChart();
+                    showToast('已成功還原備份資料', '✅');
+                } catch {
+                    showToast('備份檔案格式不正確', '⚠️');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // =========================================================
+        // 工具函數
+        // =========================================================
+        function getPaletteByColorId(colorId) {
+            return COLOR_PALETTES.find(p => p.id === colorId) || COLOR_PALETTES[0];
+        }
+        function getServiceById(serviceId) {
+            return services.find(s => s.id === serviceId) || services[0];
+        }
+        function getGreetingText() {
+            return userTitle ? `${userName} ${userTitle}` : userName;
+        }
+        function updateProfileDisplay() {
+            document.getElementById('home-greeting').textContent = `早晨，${getGreetingText()}`;
+            document.getElementById('home-role-emoji').textContent = ROLE_PRESETS[currentRoleId].emoji;
+            document.getElementById('home-role-label').textContent = currentRoleId === 'custom' ? customRoleLabel : ROLE_PRESETS[currentRoleId].label;
+            const nameEl = document.getElementById('settings-user-name');
+            const titleEl = document.getElementById('settings-user-title');
+            if (nameEl) nameEl.value = userName;
+            if (titleEl) titleEl.value = userTitle;
+        }
+        function onProfileChange() {
+            const nameEl = document.getElementById('settings-user-name');
+            const titleEl = document.getElementById('settings-user-title');
+            if (nameEl) userName = nameEl.value.trim() || 'Alex';
+            if (titleEl) userTitle = titleEl.value.trim();
+            saveState();
+            updateProfileDisplay();
+        }
+        function showToast(text, icon = '✓', showUndo = false) {
+            const bar = document.getElementById('toast-bar');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-text').textContent = text;
+            document.getElementById('toast-undo-btn').classList.toggle('hidden', !showUndo);
+            bar.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                bar.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            }, 5000);
+        }
+
+        // =========================================================
+        // 3 步 Onboarding 精靈
+        // =========================================================
+        function renderOnboardingRoles() {
+            const grid = document.getElementById('ob-role-grid');
+            grid.innerHTML = Object.entries(ROLE_PRESETS).map(([id, r]) => `
+                <button type="button" onclick="pickOnboardingRole('${id}')" data-role="${id}" class="ob-role-card w-full text-left bg-white border border-gray-200 rounded-2xl p-3.5 flex items-center gap-3.5 transition-all active:scale-[0.99]">
+                    <span class="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center text-xl shrink-0">${r.emoji}</span>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-bold text-ink">${r.label}</p>
+                        <p class="text-[11px] text-gray-400 truncate">${r.desc}</p>
+                    </div>
+                </button>
+            `).join('');
+            highlightOnboardingRoleCard(pendingRoleId);
+        }
+        function highlightOnboardingRoleCard(roleId) {
+            document.querySelectorAll('.ob-role-card').forEach(btn => {
+                const active = btn.dataset.role === roleId;
+                btn.classList.toggle('border-ink', active);
+                btn.classList.toggle('ring-2', active);
+                btn.classList.toggle('ring-ink/10', active);
+            });
+            document.getElementById('ob-custom-fields').classList.toggle('hidden', roleId !== 'custom');
+        }
+        function pickOnboardingRole(roleId) {
+            pendingRoleId = roleId;
+            document.getElementById('ob-user-title').value = ROLE_PRESETS[roleId].defaultTitle;
+            highlightOnboardingRoleCard(roleId);
+        }
+        function openOnboarding() {
+            pendingRoleId = currentRoleId;
+            onboardingStep = 1;
+            document.getElementById('ob-user-name').value = userName;
+            document.getElementById('ob-user-title').value = userTitle;
+            document.getElementById('onboarding-close-btn').classList.toggle('hidden', !hasCompletedOnboarding);
+            renderOnboardingRoles();
+            updateOnboardingStepUI();
+            document.getElementById('onboarding-modal').classList.remove('hidden');
+        }
+        function closeOnboarding() {
+            document.getElementById('onboarding-modal').classList.add('hidden');
+        }
+        function openResetRoleWarning() {
+            const modal = document.getElementById('reset-role-modal');
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => modal.querySelector('.bottom-sheet-backdrop').classList.remove('opacity-0'));
+        }
+        function closeResetRoleWarning() {
+            const modal = document.getElementById('reset-role-modal');
+            modal.querySelector('.bottom-sheet-backdrop').classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        }
+        function confirmResetRole() {
+            closeResetRoleWarning();
+            openOnboarding();
+        }
+        function updateOnboardingStepUI() {
+            [1, 2, 3].forEach(s => {
+                document.getElementById(`ob-step-${s}`).classList.toggle('hidden', s !== onboardingStep);
+            });
+            document.getElementById('ob-step-indicator').textContent = `${onboardingStep} / 3`;
+            document.getElementById('ob-progress-bar').style.width = `${(onboardingStep / 3) * 100}%`;
+            document.getElementById('ob-back-btn').classList.toggle('hidden', onboardingStep === 1);
+            document.getElementById('onboarding-skip-btn').classList.toggle('hidden', onboardingStep === 1);
+            document.getElementById('ob-next-btn').textContent = onboardingStep === 3 ? '開始使用 CoachPass' : '下一步';
+
+            if (onboardingStep === 2) renderObServicesPreview();
+            if (onboardingStep === 3) {
+                document.getElementById('ob-first-client-service').innerHTML = services.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            }
+        }
+        function applyRolePreset(roleId, resetData = true, customProgName = '') {
+            currentRoleId = roleId;
+            if (resetData) {
+                const preset = ROLE_PRESETS[roleId];
+                services = JSON.parse(JSON.stringify(preset.services));
+                clients = JSON.parse(JSON.stringify(preset.clients));
+                if (roleId === 'custom' && customProgName) {
+                    services[0].name = customProgName;
+                    clients[0].course = customProgName;
+                }
+            }
+            renderServicesList();
+            syncServiceSelect();
+        }
+        function renderObServicesPreview() {
+            const container = document.getElementById('ob-services-preview');
+            container.innerHTML = services.map(s => {
+                const palette = getPaletteByColorId(s.colorId);
+                return `
+                <div class="flex items-center justify-between bg-white border border-gray-100 rounded-2xl px-4 py-3 shadow-sm">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${palette.dot}"></span>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-ink truncate">${s.name}</p>
+                            <p class="text-[11px] text-gray-400 truncate">${s.tags.join(' · ')}</p>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        function obAddService() {
+            const name = document.getElementById('ob-new-service-name').value.trim();
+            const tagsRaw = document.getElementById('ob-new-service-tags').value.trim();
+            if (!name) return showToast('請輸入項目名稱', '⚠️');
+            const tags = tagsRaw ? tagsRaw.split(/[,，]/).map(t => t.trim()).filter(Boolean) : ['基礎練習', '重點指導'];
+            services.push({ id: 's' + Date.now(), name, colorId: 'charcoal', tags });
+            document.getElementById('ob-new-service-name').value = '';
+            document.getElementById('ob-new-service-tags').value = '';
+            renderObServicesPreview();
+            renderServicesList();
+            syncServiceSelect();
+            showToast(`已新增項目「${name}」`, '✨');
+        }
+        function prevOnboardingStep() {
+            if (onboardingStep > 1) {
+                onboardingStep -= 1;
+                updateOnboardingStepUI();
+            }
+        }
+        function skipOnboardingStep() {
+            if (onboardingStep === 2) {
+                onboardingStep = 3;
+                updateOnboardingStepUI();
+            } else if (onboardingStep === 3) {
+                finishOnboarding();
+            }
+        }
+        function nextOnboardingStep() {
+            if (onboardingStep === 1) {
+                const nameInput = document.getElementById('ob-user-name').value.trim();
+                const titleInput = document.getElementById('ob-user-title').value.trim();
+                userName = nameInput || 'Alex';
+                userTitle = titleInput;
+
+                if (pendingRoleId === 'custom') {
+                    const cRole = document.getElementById('ob-custom-role-name').value.trim();
+                    const cProg = document.getElementById('ob-custom-program-name').value.trim();
+                    customRoleLabel = cRole || '自訂導師';
+                    applyRolePreset('custom', true, cProg);
+                } else {
+                    applyRolePreset(pendingRoleId, true);
+                }
+                onboardingStep = 2;
+                updateOnboardingStepUI();
+            } else if (onboardingStep === 2) {
+                onboardingStep = 3;
+                updateOnboardingStepUI();
+            } else {
+                const name = document.getElementById('ob-first-client-name').value.trim();
+                const phone = document.getElementById('ob-first-client-phone').value.trim();
+                if (name) {
+                    const serviceId = document.getElementById('ob-first-client-service').value;
+                    const total = parseInt(document.getElementById('ob-first-client-total').value, 10) || 10;
+                    const service = getServiceById(serviceId);
+                    clients.unshift({
+                        id: 'c' + Date.now(),
+                        name,
+                        phone: phone || '85290000000',
+                        serviceId: service.id,
+                        course: service.name,
+                        time: '19:00',
+                        total,
+                        remaining: total,
+                        expiry: '2027-03-31',
+                        todayBooked: true,
+                        todayDoneCount: 0,
+                        history: [{ date: '今日 12月27日', note: `購買 ${total} 堂套票`, type: 'purchase' }]
+                    });
+                }
+                finishOnboarding();
+            }
+        }
+        function finishOnboarding() {
+            hasCompletedOnboarding = true;
+            saveState();
+            updateProfileDisplay();
+            renderTodayView();
+            renderClientsList();
+            renderMonthlyChart();
+            closeOnboarding();
+            showToast(`歡迎 ${getGreetingText()}！`, ROLE_PRESETS[currentRoleId].emoji);
+        }
+
+        // =========================================================
+        // 分頁切換
+        // =========================================================
+        function switchTab(tab) {
+            ['today', 'clients', 'stats'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.classList.toggle('text-ink', active);
+                btn.classList.toggle('text-gray-400', !active);
+            });
+            if (tab === 'today') renderTodayView();
+            if (tab === 'clients') renderClientsList();
+            if (tab === 'stats') {
+                renderServicesList();
+                renderMonthlyChart();
+            }
+            document.getElementById('main-scroll').scrollTop = 0;
+        }
+        function goToLowBalance() {
+            setClientFilter('low');
+            switchTab('clients');
+        }
+
+        // =========================================================
+        // TAB 1: 今日視圖與扣堂
+        // =========================================================
+        function getCurrentMonthTotal() {
+            const totalDoneToday = clients.reduce((sum, c) => sum + (c.todayDoneCount || 0), 0);
+            return 46 + totalDoneToday;
+        }
+        function updateTrendBadges() {
+            const decCount = getCurrentMonthTotal();
+            const novCount = baseYearMonthlyCounts[10]; // 44
+            const diffPct = ((decCount - novCount) / novCount) * 100;
+            let text = '— 與上月持平';
+            let cls = 'text-gray-500';
+            let badgeCls = 'bg-gray-100 text-gray-600';
+            if (diffPct > 0.1) {
+                text = `↗ 較上月 +${diffPct.toFixed(1)}%`;
+                cls = 'text-emerald-600';
+                badgeCls = 'bg-emerald-50 text-emerald-700';
+            } else if (diffPct < -0.1) {
+                text = `↘ 較上月 ${diffPct.toFixed(1)}%`;
+                cls = 'text-red-500';
+                badgeCls = 'bg-red-50 text-red-600';
+            }
+            const homeTrend = document.getElementById('stat-home-trend');
+            if (homeTrend) {
+                homeTrend.textContent = text;
+                homeTrend.className = `text-[11px] font-medium mt-1 tabular-nums ${cls}`;
+            }
+
+            const statsBadge = document.getElementById('stats-trend-badge');
+            if (statsBadge) {
+                statsBadge.textContent = text;
+                statsBadge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums ${badgeCls}`;
+            }
+        }
+        function renderTodayView() {
+            const booked = clients.filter(c => c.todayBooked).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+            const doneToday = clients.reduce((sum, c) => sum + (c.todayDoneCount || 0), 0);
+            document.getElementById('stat-today-count').textContent = booked.length;
+            document.getElementById('stat-today-done').textContent = `已完成 ${doneToday} 堂`;
+            document.getElementById('stat-month-count').textContent = getCurrentMonthTotal();
+            updateTrendBadges();
+
+            const lowCount = clients.filter(c => c.remaining > 0 && c.remaining <= 2).length;
+            const banner = document.getElementById('renewal-banner');
+            if (lowCount > 0) {
+                banner.classList.remove('hidden');
+                document.getElementById('renewal-banner-text').textContent = `${lowCount} 位學員套票即將用完（剩 2 堂內）`;
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            const list = document.getElementById('today-list');
+            if (!booked.length) {
+                list.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-gray-400 border border-gray-100">今日暫無預約課堂</div>`;
+                return;
+            }
+            list.innerHTML = booked.map(c => {
+                const pct = Math.min(100, Math.round((c.remaining / Math.max(1, c.total)) * 100));
+                const isLow = c.remaining <= 2;
+                const barColor = isLow ? 'bg-amber-500' : 'bg-ink';
+                const numColor = isLow ? 'text-amber-600' : 'text-ink';
+                const doneBadge = c.todayDoneCount > 0
+                    ? `<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-semibold px-2 py-0.5 rounded-full">
+                        <span>✓ 今日已扣 ${c.todayDoneCount} 堂</span>
+                        <button onclick="event.stopPropagation(); undoClientToday('${c.id}')" class="underline hover:text-emerald-900 ml-0.5">復原</button>
+                       </span>`
+                    : '';
+                return `
+                <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 flex items-center gap-3.5">
+                    <div class="flex-1 min-w-0 cursor-pointer" onclick="openClientDetail('${c.id}')">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <p class="text-sm font-bold text-ink truncate">${c.name}</p>
+                            <button onclick="event.stopPropagation(); openTimePicker('${c.id}')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums transition-colors">${c.time || '19:00'}</button>
+                            ${doneBadge}
+                        </div>
+                        <p class="text-[11px] text-gray-400 mt-0.5 truncate">${c.course}</p>
+                        <div class="flex items-center gap-2.5 mt-2.5">
+                            <span class="text-xs font-bold tabular-nums shrink-0 ${numColor}">${c.remaining}<span class="text-gray-400 font-medium"> / ${c.total}</span></span>
+                            <div class="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full transition-all duration-300 ${barColor}" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="deductOne('${c.id}')" class="w-12 h-12 rounded-full shrink-0 flex items-center justify-center text-sm font-bold tabular-nums transition-all active:scale-90 ${c.remaining <= 0 ? 'bg-gray-100 text-gray-300 cursor-not-allowed' : 'bg-ink text-white hover:bg-gray-800 shadow-sm'}" ${c.remaining <= 0 ? 'disabled' : ''}>
+                        -1
+                    </button>
+                </div>`;
+            }).join('');
+        }
+        function deductOne(clientId) {
+            const client = clients.find(c => c.id === clientId);
+            if (!client || client.remaining <= 0) return;
+            client.remaining -= 1;
+            client.todayDoneCount = (client.todayDoneCount || 0) + 1;
+            const entry = { date: '今日 12月27日', note: '完成課堂', type: 'lesson' };
+            client.history.unshift(entry);
+            lastDeductAction = { clientId, entry };
+            activeDeductClientId = clientId;
+            selectedQuickNote = '';
+            isCustomNoteActive = false;
+
+            renderTodayView();
+            renderClientsList();
+            saveState();
+            showToast(`已扣 ${client.name} 1 堂（剩 ${client.remaining} 堂）`, '✓', true);
+            openDeductModal(client);
+        }
+        function undoClientToday(clientId) {
+            const client = clients.find(c => c.id === clientId);
+            if (!client || (client.todayDoneCount || 0) <= 0) return;
+            client.remaining = Math.min(client.total, client.remaining + 1);
+            client.todayDoneCount -= 1;
+            const idx = client.history.findIndex(h => h.type === 'lesson' && h.date.startsWith('今日'));
+            if (idx !== -1) client.history.splice(idx, 1);
+            saveState();
+            renderTodayView();
+            renderClientsList();
+            showToast(`已復原 ${client.name} 1 堂（剩 ${client.remaining} 堂）`, '↩', false);
+        }
+        function undoLastDeduct() {
+            if (!lastDeductAction) return;
+            undoClientToday(lastDeductAction.clientId);
+            lastDeductAction = null;
+        }
+        function openDeductModal(client) {
+            document.getElementById('deduct-subtitle').textContent = `${client.name} · 剩餘 ${client.remaining} / ${client.total} 堂`;
+            const service = getServiceById(client.serviceId);
+            const chips = document.getElementById('deduct-quick-chips');
+            chips.innerHTML = service.tags.map(tag => `
+                <button type="button" onclick="selectQuickNote('${tag.replace(/'/g, "\\'")}')" class="deduct-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 transition-colors">${tag}</button>
+            `).join('') + `<button type="button" onclick="toggleCustomNoteInput()" id="deduct-other-chip" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 transition-colors">+ 其他</button>`;
+            const customInput = document.getElementById('deduct-custom-note');
+            customInput.value = '';
+            customInput.classList.add('hidden');
+            updateDeductPreview();
+
+            const modal = document.getElementById('deduct-modal');
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.querySelector('.bottom-sheet-backdrop').classList.remove('opacity-0');
+                modal.querySelector('.bottom-sheet-panel').classList.remove('translate-y-full');
+            });
+        }
+        function closeDeductModal() {
+            const modal = document.getElementById('deduct-modal');
+            modal.querySelector('.bottom-sheet-backdrop').classList.add('opacity-0');
+            modal.querySelector('.bottom-sheet-panel').classList.add('translate-y-full');
+            setTimeout(() => modal.classList.add('hidden'), 260);
+        }
+        function selectQuickNote(tag) {
+            isCustomNoteActive = false;
+            selectedQuickNote = selectedQuickNote === tag ? '' : tag;
+            document.getElementById('deduct-custom-note').classList.add('hidden');
+            document.querySelectorAll('.deduct-chip').forEach(btn => {
+                const active = btn.textContent === selectedQuickNote;
+                btn.classList.toggle('bg-ink', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('bg-gray-100', !active);
+                btn.classList.toggle('text-gray-600', !active);
+            });
+            document.getElementById('deduct-other-chip').className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 transition-colors';
+            applyNoteToLatestHistory();
+            updateDeductPreview();
+        }
+        function toggleCustomNoteInput() {
+            isCustomNoteActive = !isCustomNoteActive;
+            const input = document.getElementById('deduct-custom-note');
+            input.classList.toggle('hidden', !isCustomNoteActive);
+            document.getElementById('deduct-other-chip').className = isCustomNoteActive
+                ? 'px-3 py-1.5 rounded-full text-xs font-semibold bg-ink text-white transition-colors'
+                : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 transition-colors';
+            if (isCustomNoteActive) {
+                selectedQuickNote = input.value.trim();
+                document.querySelectorAll('.deduct-chip').forEach(btn => {
+                    btn.classList.remove('bg-ink', 'text-white');
+                    btn.classList.add('bg-gray-100', 'text-gray-600');
+                });
+                input.focus();
+            }
+            applyNoteToLatestHistory();
+            updateDeductPreview();
+        }
+        function onCustomNoteInput() {
+            selectedQuickNote = document.getElementById('deduct-custom-note').value.trim();
+            applyNoteToLatestHistory();
+            updateDeductPreview();
+        }
+        function applyNoteToLatestHistory() {
+            if (lastDeductAction && lastDeductAction.entry) {
+                lastDeductAction.entry.note = selectedQuickNote ? `完成課堂 · ${selectedQuickNote}` : '完成課堂';
+                saveState();
+            }
+        }
+        function buildWhatsAppMessage(client) {
+            const noteLine = selectedQuickNote ? `\n（今日項目：${selectedQuickNote}）` : '';
+            return `Hi ${client.name}，今日（12月27日）已完成課堂\n你嘅套票仲剩 ${client.remaining} 堂，有效期至 ${client.expiry}。\n隨時可以睇返上堂紀錄：https://coachpass.hk/u/${client.id}${noteLine}`;
+        }
+        function updateDeductPreview() {
+            const client = clients.find(c => c.id === activeDeductClientId);
+            if (!client) return;
+            document.getElementById('deduct-selected-note').textContent = selectedQuickNote ? `已選：${selectedQuickNote}` : '';
+            document.getElementById('deduct-whatsapp-preview').textContent = buildWhatsAppMessage(client);
+        }
+        function sendDeductWhatsApp() {
+            const client = clients.find(c => c.id === activeDeductClientId);
+            if (!client) return;
+            const phone = (client.phone || '').replace(/\D/g, '');
+            const msg = encodeURIComponent(buildWhatsAppMessage(client));
+            window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
+            closeDeductModal();
+        }
+
+        // =========================================================
+        // TAB 2: 學員列表與專屬檔案
+        // =========================================================
+        function setClientFilter(filter) {
+            clientFilter = filter;
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                const active = btn.dataset.filter === filter;
+                btn.className = active
+                    ? 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ink text-white shrink-0'
+                    : 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-gray-200 text-gray-600 shrink-0';
+            });
+            renderClientsList();
+        }
+        function renderClientsList() {
+            const q = (document.getElementById('client-search')?.value || '').trim().toLowerCase();
+            document.getElementById('clients-subtitle').textContent = `共 ${clients.length} 位學員`;
+            const filtered = clients.filter(c => {
+                if (q && !c.name.toLowerCase().includes(q) && !c.course.toLowerCase().includes(q)) return false;
+                if (clientFilter === 'low') return c.remaining > 0 && c.remaining <= 2;
+                if (clientFilter === 'expired') return c.remaining === 0;
+                return true;
+            });
+            const container = document.getElementById('clients-list');
+            if (!filtered.length) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-gray-400 border border-gray-100">找不到符合條件的學員</div>`;
+                return;
+            }
+            container.innerHTML = filtered.map(c => {
+                const service = getServiceById(c.serviceId);
+                const palette = getPaletteByColorId(service?.colorId);
+                const isLow = c.remaining > 0 && c.remaining <= 2;
+                const isEmpty = c.remaining === 0;
+                const statusBadge = isEmpty
+                    ? `<span class="text-[10px] font-bold bg-red-50 text-red-600 px-2 py-0.5 rounded-full">已到期</span>`
+                    : isLow ? `<span class="text-[10px] font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">即將續費</span>` : '';
+                return `
+                <button onclick="openClientDetail('${c.id}')" class="w-full text-left bg-white rounded-2xl p-4 shadow-card border border-gray-100 flex items-center justify-between gap-3 active:scale-[0.99] transition-transform">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-3 h-10 rounded-full shrink-0" style="background: ${palette.gradient}"></span>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <p class="text-sm font-bold text-ink truncate">${c.name}</p>
+                                ${statusBadge}
+                            </div>
+                            <p class="text-[11px] text-gray-400 mt-0.5 truncate">${c.course} · 到期 ${c.expiry}</p>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <p class="text-lg font-bold tabular-nums ${isEmpty ? 'text-red-500' : isLow ? 'text-amber-600' : 'text-ink'}">${c.remaining}</p>
+                        <p class="text-[10px] text-gray-400 tabular-nums">/ ${c.total} 堂</p>
+                    </div>
+                </button>`;
+            }).join('');
+        }
+        function openClientDetail(clientId) {
+            const client = clients.find(c => c.id === clientId);
+            if (!client) return;
+            activeDetailClientId = clientId;
+            isClientPreviewMode = false;
+            isDetailEditMode = false;
+            document.getElementById('detail-edit-panel').classList.add('hidden');
+            document.getElementById('detail-edit-toggle-btn').textContent = '編輯';
+            document.getElementById('pass-powered-by').classList.add('hidden');
+            document.getElementById('preview-mode-btn').textContent = '預覽學員視角';
+
+            const service = getServiceById(client.serviceId);
+            const palette = getPaletteByColorId(service?.colorId);
+            document.getElementById('pass-card').style.background = palette.gradient;
+            document.getElementById('pass-client-name').textContent = client.name;
+            document.getElementById('pass-course-name').textContent = client.course;
+            document.getElementById('pass-coach-badge').textContent = getGreetingText();
+            document.getElementById('pass-remaining').textContent = client.remaining;
+            document.getElementById('pass-total').textContent = `/ ${client.total} 堂`;
+            document.getElementById('pass-expiry').textContent = client.expiry;
+            document.getElementById('detail-client-phone').textContent = client.phone || '未填寫';
+
+            document.getElementById('edit-client-phone').value = client.phone || '';
+            document.getElementById('edit-client-remaining').value = client.remaining;
+            document.getElementById('edit-client-total').value = client.total;
+            document.getElementById('edit-client-expiry').value = client.expiry;
+
+            document.getElementById('detail-undo-btn').classList.toggle('hidden', (client.todayDoneCount || 0) <= 0);
+
+            const timeline = document.getElementById('detail-timeline');
+            if (!client.history.length) {
+                timeline.innerHTML = `<p class="text-xs text-gray-400">暫無上堂紀錄</p>`;
+            } else {
+                timeline.innerHTML = client.history.map((h, i) => `
+                    <div class="flex items-start justify-between gap-2 pb-3 border-b border-gray-100 last:border-0 last:pb-0">
+                        <div class="flex items-start gap-2.5 min-w-0">
+                            <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${h.type === 'purchase' ? 'bg-blue-500' : 'bg-emerald-500'}"></span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-semibold text-ink">${h.note}</p>
+                                <p class="text-[11px] text-gray-400 mt-0.5 tabular-nums">${h.date}</p>
+                            </div>
+                        </div>
+                        <button onclick="deleteHistoryItem('${client.id}', ${i})" class="text-[11px] text-gray-400 hover:text-red-500 shrink-0 px-1.5 py-0.5">刪除</button>
+                    </div>
+                `).join('');
+            }
+
+            const modal = document.getElementById('client-detail-modal');
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.querySelector('.bottom-sheet-backdrop').classList.remove('opacity-0');
+                modal.querySelector('.bottom-sheet-panel').classList.remove('translate-y-full');
+            });
+        }
+        function closeClientDetail() {
+            const modal = document.getElementById('client-detail-modal');
+            modal.querySelector('.bottom-sheet-backdrop').classList.add('opacity-0');
+            modal.querySelector('.bottom-sheet-panel').classList.add('translate-y-full');
+            setTimeout(() => modal.classList.add('hidden'), 260);
+        }
+        function toggleDetailEditMode() {
+            isDetailEditMode = !isDetailEditMode;
+            document.getElementById('detail-edit-panel').classList.toggle('hidden', !isDetailEditMode);
+            document.getElementById('detail-edit-toggle-btn').textContent = isDetailEditMode ? '取消編輯' : '編輯';
+        }
+        function saveDetailEdits() {
+            const client = clients.find(c => c.id === activeDetailClientId);
+            if (!client) return;
+            const phone = document.getElementById('edit-client-phone').value.trim();
+            const rem = Math.max(0, parseInt(document.getElementById('edit-client-remaining').value, 10) || 0);
+            const tot = Math.max(1, parseInt(document.getElementById('edit-client-total').value, 10) || 1);
+            const exp = document.getElementById('edit-client-expiry').value || client.expiry;
+            if (phone) client.phone = phone;
+            client.total = tot;
+            client.remaining = Math.min(rem, tot);
+            client.expiry = exp;
+            saveState();
+            renderTodayView();
+            renderClientsList();
+            openClientDetail(client.id);
+            showToast(`已更新 ${client.name} 套票資料`, '✅');
+        }
+        function openClientWhatsApp() {
+            const client = clients.find(c => c.id === activeDetailClientId);
+            if (!client || !client.phone) return showToast('尚未填寫聯絡電話', '⚠️');
+            const cleanPhone = client.phone.replace(/\D/g, '');
+            window.open(`https://wa.me/${cleanPhone}`, '_blank');
+        }
+        function deleteHistoryItem(clientId, index) {
+            const client = clients.find(c => c.id === clientId);
+            if (!client || !client.history[index]) return;
+            client.history.splice(index, 1);
+            saveState();
+            openClientDetail(clientId);
+            showToast('已刪除該條紀錄', '🗑️');
+        }
+        function undoFromDetailModal() {
+            if (!activeDetailClientId) return;
+            undoClientToday(activeDetailClientId);
+            openClientDetail(activeDetailClientId);
+        }
+        function toggleClientPreviewMode() {
+            isClientPreviewMode = !isClientPreviewMode;
+            document.getElementById('pass-powered-by').classList.toggle('hidden', !isClientPreviewMode);
+            document.getElementById('preview-mode-btn').textContent = isClientPreviewMode ? '返回教練視角' : '預覽學員視角';
+        }
+        function copyClientLink() {
+            const url = `https://coachpass.hk/u/${activeDetailClientId}`;
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('已複製學員專屬查詢連結', '🔗');
+        }
+
+        // =========================================================
+        // 新增學員
+        // =========================================================
+        function syncServiceSelect() {
+            const sel = document.getElementById('new-client-service');
+            if (sel) sel.innerHTML = services.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        }
+        function openAddClientModal() {
+            syncServiceSelect();
+            const modal = document.getElementById('add-client-modal');
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.querySelector('.bottom-sheet-backdrop').classList.remove('opacity-0');
+                modal.querySelector('.bottom-sheet-panel').classList.remove('translate-y-full');
+            });
+        }
+        function closeAddClientModal() {
+            const modal = document.getElementById('add-client-modal');
+            modal.querySelector('.bottom-sheet-backdrop').classList.add('opacity-0');
+            modal.querySelector('.bottom-sheet-panel').classList.add('translate-y-full');
+            setTimeout(() => modal.classList.add('hidden'), 260);
+        }
+        function submitNewClient() {
+            const name = document.getElementById('new-client-name').value.trim();
+            if (!name) return showToast('請輸入學員姓名', '⚠️');
+            const phone = document.getElementById('new-client-phone').value.trim() || '85290000000';
+            const serviceId = document.getElementById('new-client-service').value;
+            const total = Math.max(1, parseInt(document.getElementById('new-client-total').value, 10) || 10);
+            const time = document.getElementById('new-client-time').value || '19:00';
+            const expiry = document.getElementById('new-client-expiry').value || '2027-03-31';
+            const service = getServiceById(serviceId);
+
+            clients.unshift({
+                id: 'c' + Date.now(),
+                name, phone, serviceId: service.id, course: service.name, time,
+                total, remaining: total, expiry, todayBooked: true, todayDoneCount: 0,
+                history: [{ date: '今日 12月27日', note: `購買 ${total} 堂套票`, type: 'purchase' }]
+            });
+            document.getElementById('new-client-name').value = '';
+            document.getElementById('new-client-phone').value = '';
+            saveState();
+            closeAddClientModal();
+            renderTodayView();
+            renderClientsList();
+            showToast(`已新增學員「${name}」`, '🎉');
+        }
+
+        // =========================================================
+        // 時間選擇器 & .ICS 行事曆下載
+        // =========================================================
+        function openTimePicker(clientId) {
+            const client = clients.find(c => c.id === clientId);
+            if (!client) return;
+            activeTimePickerClientId = clientId;
+            document.getElementById('tp-subtitle').textContent = `${client.name} · ${client.course}`;
+            document.getElementById('tp-input').value = client.time;
+            const modal = document.getElementById('time-picker-modal');
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.querySelector('.bottom-sheet-backdrop').classList.remove('opacity-0');
+                modal.querySelector('.bottom-sheet-panel').classList.remove('translate-y-full');
+            });
+        }
+        function closeTimePicker() {
+            const modal = document.getElementById('time-picker-modal');
+            modal.querySelector('.bottom-sheet-backdrop').classList.add('opacity-0');
+            modal.querySelector('.bottom-sheet-panel').classList.add('translate-y-full');
+            setTimeout(() => modal.classList.add('hidden'), 260);
+        }
+        function saveTimePicker() {
+            const client = clients.find(c => c.id === activeTimePickerClientId);
+            if (!client) return;
+            client.time = document.getElementById('tp-input').value || client.time;
+            saveState();
+            closeTimePicker();
+            renderTodayView();
+            renderClientsList();
+            showToast(`已改期至 ${client.time}`, '🕒');
+        }
+        function exportICS(client) {
+            const [hh, mm] = (client.time || '10:00').split(':').map(n => parseInt(n, 10));
+            const start = `20261227T${String(hh).padStart(2, '0')}${String(mm).padStart(2, '0')}00`;
+            const endH = (hh + 1) % 24;
+            const end = `20261227T${String(endH).padStart(2, '0')}${String(mm).padStart(2, '0')}00`;
+            const ics = [
+                'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CoachPass//HK//EN',
+                'BEGIN:VEVENT',
+                `SUMMARY:上堂：${client.name}（${client.course}）`,
+                `DTSTART:${start}`, `DTEND:${end}`,
+                'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', 'DESCRIPTION:15 分鐘後上堂', 'END:VALARM',
+                'END:VEVENT', 'END:VCALENDAR'
+            ].join('\r\n');
+            const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `CoachPass-${client.name}.ics`;
+            link.click();
+            showToast('已生成行事曆檔 (.ics)', '📅');
+        }
+        function downloadICSFromTimePicker() {
+            const client = clients.find(c => c.id === activeTimePickerClientId);
+            if (client) exportICS(client);
+        }
+        function downloadICSForActiveDetail() {
+            const client = clients.find(c => c.id === activeDetailClientId);
+            if (client) exportICS(client);
+        }
+
+        // =========================================================
+        // TAB 3: 圖表 (5個月 / 今年) 與課程項目管理
+        // =========================================================
+        function setChartRange(range) {
+            chartRange = range;
+            document.getElementById('range-btn-5m').className = range === '5m' ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-ink shadow-sm transition-all' : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-500 transition-all';
+            document.getElementById('range-btn-1y').className = range === '1y' ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-ink shadow-sm transition-all' : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-500 transition-all';
+            renderMonthlyChart();
+        }
+        function renderMonthlyChart() {
+            const decCount = getCurrentMonthTotal();
+            document.getElementById('stats-chart-total').textContent = decCount;
+            updateTrendBadges();
+
+            const allMonths = [...baseYearMonthlyCounts, decCount].map((val, idx) => ({
+                label: `${idx + 1}月`, value: val, isCurrent: idx === 11
+            }));
+            const displayData = chartRange === '5m' ? allMonths.slice(-5) : allMonths;
+            const maxVal = Math.max(...displayData.map(d => d.value), 1);
+
+            const container = document.getElementById('monthly-chart');
+            container.style.minWidth = chartRange === '1y' ? '520px' : '100%';
+            container.innerHTML = displayData.map(d => {
+                const hPct = Math.max(12, Math.round((d.value / maxVal) * 100));
+                return `
+                <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                    <span class="text-[10px] font-semibold tabular-nums ${d.isCurrent ? 'text-ink' : 'text-gray-400'}">${d.value}</span>
+                    <div class="w-full max-w-[32px] rounded-t-lg transition-all duration-300 ${d.isCurrent ? 'bg-ink' : 'bg-gray-200'}" style="height: ${hPct}%"></div>
+                    <span class="text-[10px] font-medium ${d.isCurrent ? 'text-ink font-bold' : 'text-gray-400'}">${d.label}</span>
+                </div>`;
+            }).join('');
+
+            if (chartRange === '1y') {
+                const scroller = document.getElementById('monthly-chart-scroll');
+                scroller.scrollLeft = scroller.scrollWidth;
+            }
+        }
+        function renderServicesList() {
+            document.getElementById('services-list').innerHTML = services.map(s => {
+                const p = getPaletteByColorId(s.colorId);
+                return `
+                <div class="flex items-center justify-between bg-gray-50 rounded-xl px-3.5 py-2.5 border border-gray-100">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${p.dot}"></span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-ink truncate">${s.name}</p>
+                            <p class="text-[10px] text-gray-400 truncate">${s.tags.join(' · ')}</p>
+                        </div>
+                    </div>
+                    ${services.length > 1 ? `<button onclick="deleteService('${s.id}')" class="text-[11px] text-gray-400 hover:text-red-500 px-2">刪除</button>` : ''}
+                </div>`;
+            }).join('');
+        }
+        function deleteService(id) {
+            services = services.filter(s => s.id !== id);
+            saveState();
+            renderServicesList();
+            syncServiceSelect();
+        }
+        function openAddServiceModal() {
+            document.getElementById('color-picker-grid').innerHTML = COLOR_PALETTES.map(p => `
+                <button type="button" onclick="pickServiceColor('${p.id}')" class="w-8 h-8 rounded-full transition-all ${selectedNewServiceColor === p.id ? 'ring-2 ring-offset-2 ring-ink scale-110' : ''}" style="background-color: ${p.dot}"></button>
+            `).join('');
+            const modal = document.getElementById('add-service-modal');
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.querySelector('.bottom-sheet-backdrop').classList.remove('opacity-0');
+                modal.querySelector('.bottom-sheet-panel').classList.remove('translate-y-full');
+            });
+        }
+        function pickServiceColor(colorId) {
+            selectedNewServiceColor = colorId;
+            openAddServiceModal();
+        }
+        function closeAddServiceModal() {
+            const modal = document.getElementById('add-service-modal');
+            modal.querySelector('.bottom-sheet-backdrop').classList.add('opacity-0');
+            modal.querySelector('.bottom-sheet-panel').classList.add('translate-y-full');
+            setTimeout(() => modal.classList.add('hidden'), 260);
+        }
+        function submitNewService() {
+            const name = document.getElementById('new-service-name').value.trim();
+            if (!name) return showToast('請輸入項目名稱', '⚠️');
+            const tagsRaw = document.getElementById('new-service-tags').value.trim();
+            const tags = tagsRaw ? tagsRaw.split(/[,，]/).map(t => t.trim()).filter(Boolean) : ['基礎練習', '重點指導'];
+            services.push({ id: 's' + Date.now(), name, colorId: selectedNewServiceColor, tags });
+            document.getElementById('new-service-name').value = '';
+            document.getElementById('new-service-tags').value = '';
+            saveState();
+            closeAddServiceModal();
+            renderServicesList();
+            syncServiceSelect();
+            showToast(`已新增課程項目「${name}」`, '✨');
+        }
+
+        // 初始化
+        window.onload = function () {
+            loadState();
+            setTheme(currentTheme, true);
+            updateProfileDisplay();
+            if (!hasCompletedOnboarding) {
+                openOnboarding();
+            } else {
+                closeOnboarding();
+            }
+            renderTodayView();
+            renderClientsList();
+            renderServicesList();
+            renderMonthlyChart();
+            syncServiceSelect();
+        };
+    </script>
+</body>
+</html>
