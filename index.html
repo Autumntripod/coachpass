@@ -630,31 +630,31 @@
         <!-- ========================================================= -->
         <div id="deduct-sheet" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
             <div onclick="closeDeductSheet()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
-            <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="bottom-sheet-panel translate-y-full relative bg-canvas rounded-t-[28px] max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
                 <!-- 固定 Header -->
-                <div class="shrink-0 px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+                <div class="shrink-0 px-6 pt-4 pb-3 flex items-center justify-between border-b border-gray-200/60 bg-canvas">
                     <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">✓</div>
+                        <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold border border-emerald-200/70">✓</div>
                         <div>
                             <h3 class="text-base font-bold text-ink">已扣除 1 堂</h3>
                             <p id="sheet-subtitle" class="text-xs text-gray-500 tabular-nums"></p>
                         </div>
                     </div>
-                    <button onclick="closeDeductSheet()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center hover:bg-gray-200">
+                    <button onclick="closeDeductSheet()" class="w-8 h-8 rounded-full bg-gray-200/70 text-gray-600 flex items-center justify-center hover:bg-gray-300/70 transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
 
-                <!-- 可捲動內容 -->
-                <div class="flex-1 overflow-y-auto no-scrollbar px-6 py-4 space-y-4">
+                <!-- 可捲動內容 (統一分層白卡設計) -->
+                <div class="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-3.5">
                     <!-- 彈性切換今堂課程項目 -->
-                    <div class="space-y-1.5">
-                        <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">今堂課程（可即時切換）</p>
+                    <div class="bg-white rounded-2xl p-3.5 shadow-card border border-gray-100 space-y-2">
+                        <p class="text-[11px] font-semibold text-gray-400">今堂課程（可即時切換）</p>
                         <div id="sheet-service-switcher" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
                     </div>
-                    <div class="space-y-2">
+                    <div class="bg-white rounded-2xl p-3.5 shadow-card border border-gray-100 space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">今日上堂項目（可選）</p>
+                            <p class="text-[11px] font-semibold text-gray-400">今日上堂項目（可選）</p>
                             <span id="sheet-selected-note" class="text-[11px] font-medium text-emerald-600"></span>
                         </div>
                         <div id="sheet-quick-chips" class="flex flex-wrap gap-2"></div>
@@ -663,22 +663,19 @@
                         </div>
                     </div>
 
-                    <div class="bg-gray-50 rounded-2xl p-3.5 border border-gray-200/70 space-y-1.5">
+                    <div class="bg-white rounded-2xl p-3.5 shadow-card border border-gray-100 space-y-1.5">
                         <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">WhatsApp 訊息預覽</p>
                         <p id="sheet-wa-preview" class="text-xs text-gray-700 whitespace-pre-line leading-relaxed"></p>
                     </div>
                 </div>
 
-                <!-- 固定底部按鈕 -->
-                <div class="shrink-0 px-6 py-4 border-t border-gray-100 flex items-center gap-2.5 bg-white">
-                    <button onclick="undoLastDeduct(); closeDeductSheet();" class="px-4 py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700 transition-colors">
-                        復原
+                <!-- 固定底部按鈕 (左：WhatsApp 次要掣 / 右：完成 主按鈕) -->
+                <div class="shrink-0 px-5 py-4 border-t border-gray-200/60 flex items-center gap-2.5 bg-white">
+                    <button onclick="sendWhatsAppConfirm()" class="px-4 py-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/70 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                        <span>WhatsApp 通知</span>
                     </button>
-                    <button onclick="closeDeductSheet()" class="px-4 py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700 transition-colors">
+                    <button onclick="closeDeductSheet()" class="flex-1 py-3 rounded-2xl bg-ink hover:bg-gray-800 text-white text-xs font-semibold shadow-sm transition-colors">
                         完成
-                    </button>
-                    <button onclick="sendWhatsAppConfirm()" class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-colors">
-                        <span>發送 WhatsApp 確認</span>
                     </button>
                 </div>
             </div>
@@ -784,6 +781,9 @@
                                 + 新增預約
                             </button>
                         </div>
+                        <p id="detail-overbook-warning" class="hidden text-[11px] font-medium text-amber-600 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2">
+                            提醒：現有預約已達或超出剩餘堂數，上堂後可能需要續費。
+                        </p>
                         <div id="detail-bookings-list" class="space-y-2"></div>
                     </div>
 
@@ -959,6 +959,31 @@
         </div>
 
         <!-- ========================================================= -->
+        <!-- 8.65 重選導師角色確認彈窗 (z-50)                          -->
+        <!-- ========================================================= -->
+        <div id="reset-role-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-6">
+            <div onclick="closeResetRoleWarning()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>
+            <div class="relative bg-white rounded-[28px] p-6 w-full max-w-[320px] shadow-2xl space-y-4 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+                    </svg>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-base font-bold text-ink">重選導師角色？</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">重設將覆蓋現有課程及學員資料，建議先匯出備份。</p>
+                </div>
+                <button type="button" onclick="exportBackupJSON()" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/70 text-xs font-semibold py-2.5 rounded-2xl transition-colors">
+                    先匯出備份 (.json)
+                </button>
+                <div class="flex gap-2.5">
+                    <button onclick="closeResetRoleWarning()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold py-3 rounded-2xl transition-colors">取消</button>
+                    <button onclick="confirmResetRole()" class="flex-1 bg-red-500 hover:bg-red-600 text-white text-xs font-semibold py-3 rounded-2xl transition-colors">確認重選</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
         <!-- 8.7 修改預約日期與時間 Bottom Sheet (z-50)                 -->
         <!-- ========================================================= -->
         <div id="time-picker-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
@@ -983,6 +1008,9 @@
                         <input id="tp-input" type="time" value="19:00" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none">
                     </div>
                 </div>
+                <p id="tp-overbook-warning" class="hidden text-[11px] font-medium text-amber-600 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2">
+                    提醒：此學員現有預約已達剩餘堂數，新增後可能需要續費。
+                </p>
                 <button onclick="downloadICSFromTimePicker()" class="w-full bg-blue-50 text-blue-700 border border-blue-200/70 text-xs font-semibold py-2.5 rounded-2xl hover:bg-blue-100 transition-colors">
                     📅 加入手機行事曆 (.ics · 含 15 分鐘前提醒)
                 </button>
@@ -2005,7 +2033,15 @@
                 return true;
             });
             if (filtered.length === 0) {
-                listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center border border-gray-100 shadow-card"><p class="text-xs text-gray-400">未搵到符合條件嘅學員</p></div>`;
+                if (clients.length === 0) {
+                    listEl.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-gray-100 shadow-card space-y-2">
+                        <p class="text-sm font-bold text-ink">暫未有學員</p>
+                        <p class="text-xs text-gray-400">按右上角「+」新增第一位學員</p>
+                    </div>`;
+                } else {
+                    listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center border border-gray-100 shadow-card"><p class="text-xs text-gray-400">未搵到符合條件嘅學員</p></div>`;
+                }
                 return;
             }
             listEl.innerHTML = filtered.map(c => {
@@ -2220,6 +2256,15 @@
             const listEl = document.getElementById('detail-bookings-list');
             const bookings = ensureClientBookings(client).slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
             document.getElementById('detail-next-schedule').textContent = bookings.length ? `共 ${bookings.length} 個預約` : '暫無即將預約';
+            const warnEl = document.getElementById('detail-overbook-warning');
+            if (warnEl) {
+                if (bookings.length > client.remaining) {
+                    warnEl.textContent = `提醒：現有 ${bookings.length} 個預約已超出剩餘堂數（${client.remaining} 堂），上堂後可能需要續費。`;
+                    warnEl.classList.remove('hidden');
+                } else {
+                    warnEl.classList.add('hidden');
+                }
+            }
             if (!listEl) return;
             listEl.innerHTML = bookings.map(b => `
                 <div class="bg-gray-50 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
@@ -2335,9 +2380,21 @@
             });
         }
         function undoFromDetailModal() {
-            undoLastDeduct();
             const client = clients.find(c => c.id === activeDetailClientId);
-            if (client) openClientDetail(client.id);
+            if (!client || !(client.todayDoneCount > 0)) return;
+            client.remaining = Math.min(client.total, client.remaining + 1);
+            client.todayDoneCount = Math.max(0, client.todayDoneCount - 1);
+            if (Array.isArray(client.history)) {
+                const idx = client.history.findIndex(h => h.type === 'lesson' && (h.date || '').includes('今日'));
+                if (idx >= 0) client.history.splice(idx, 1);
+            }
+            if (lastDeductAction && lastDeductAction.clientId === client.id) lastDeductAction = null;
+            saveState();
+            renderTodayView();
+            renderClientsList();
+            renderMonthlyChart();
+            openClientDetail(client.id);
+            showToast('已復原 1 堂今日扣堂', '↩');
         }
         function copyClientLink() {
             const client = clients.find(c => c.id === activeDetailClientId);
@@ -2536,6 +2593,13 @@
             }
             document.getElementById('book-existing-date').value = selectedDateISO;
             document.getElementById('new-client-date').value = selectedDateISO;
+            const existingBtn = document.getElementById('add-mode-existing-btn');
+            if (existingBtn) {
+                const hasClients = clients.length > 0;
+                existingBtn.disabled = !hasClients;
+                existingBtn.classList.toggle('opacity-40', !hasClients);
+                existingBtn.classList.toggle('cursor-not-allowed', !hasClients);
+            }
             setAddModalMode(clients.length > 0 ? 'existing' : 'new');
             updateOverbookWarning();
             const modal = document.getElementById('add-client-modal');
@@ -2552,10 +2616,13 @@
             setTimeout(() => modal.classList.add('hidden'), 260);
         }
         function setAddModalMode(mode) {
+            if (mode === 'existing' && clients.length === 0) return;
             addModalMode = mode;
             document.getElementById('add-existing-fields').classList.toggle('hidden', mode !== 'existing');
             document.getElementById('add-new-fields').classList.toggle('hidden', mode !== 'new');
-            document.getElementById('add-mode-existing-btn').className = mode === 'existing' ? 'py-1.5 rounded-xl text-xs font-semibold bg-white text-ink shadow-sm transition-all' : 'py-1.5 rounded-xl text-xs font-semibold text-gray-500 transition-all';
+            document.getElementById('add-mode-existing-btn').className = mode === 'existing'
+                ? 'py-1.5 rounded-xl text-xs font-semibold bg-white text-ink shadow-sm transition-all'
+                : `py-1.5 rounded-xl text-xs font-semibold text-gray-500 transition-all ${clients.length === 0 ? 'opacity-40 cursor-not-allowed' : ''}`;
             document.getElementById('add-mode-new-btn').className = mode === 'new' ? 'py-1.5 rounded-xl text-xs font-semibold bg-white text-ink shadow-sm transition-all' : 'py-1.5 rounded-xl text-xs font-semibold text-gray-500 transition-all';
             document.getElementById('add-modal-submit-btn').textContent = mode === 'existing' ? '確認安排預約' : '確認新增學員';
         }
@@ -2620,6 +2687,7 @@
             document.getElementById('tp-subtitle').textContent = `${client.name} · 修改預約`;
             document.getElementById('tp-date-input').value = b.date;
             document.getElementById('tp-input').value = b.time;
+            document.getElementById('tp-overbook-warning')?.classList.add('hidden');
             const modal = document.getElementById('time-picker-modal');
             modal.classList.remove('hidden');
             requestAnimationFrame(() => {
@@ -2636,6 +2704,8 @@
             document.getElementById('tp-subtitle').textContent = `${client.name} · 新增預約`;
             document.getElementById('tp-date-input').value = selectedDateISO;
             document.getElementById('tp-input').value = '19:00';
+            const tpWarn = document.getElementById('tp-overbook-warning');
+            if (tpWarn) tpWarn.classList.toggle('hidden', ensureClientBookings(client).length < client.remaining);
             const modal = document.getElementById('time-picker-modal');
             modal.classList.remove('hidden');
             requestAnimationFrame(() => {
