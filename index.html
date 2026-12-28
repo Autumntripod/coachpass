@@ -591,7 +591,7 @@
                 <span id="toast-text" class="text-xs font-medium truncate"></span>
             </div>
             <button id="toast-undo-btn" onclick="undoLastDeduct()" class="hidden shrink-0 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1 rounded-full transition-colors">
-                復原 +1
+                復原
             </button>
         </div>
 
@@ -937,28 +937,23 @@
         </div>
 
         <!-- ========================================================= -->
-        <!-- 8.65 重選導師角色確認彈窗 (z-50)                          -->
+        <!-- 8.62 通用刪除確認彈窗 (課程 / 會員等級, z-50)             -->
         <!-- ========================================================= -->
-        <div id="reset-role-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-6">
-            <div onclick="closeResetRoleWarning()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>
+        <div id="generic-delete-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-6">
+            <div onclick="closeGenericDeleteModal()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>
             <div class="relative bg-white rounded-[28px] p-6 w-full max-w-[320px] shadow-2xl space-y-4 text-center">
                 <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10"/>
                     </svg>
                 </div>
-                <div class="space-y-1.5">
-                    <h3 class="text-base font-bold text-ink">重選導師角色？</h3>
-                    <p class="text-xs text-gray-500 leading-relaxed">切換角色會重設目前的課程項目及示範學員名單，原有未備份的資料將會被覆蓋。</p>
+                <div class="space-y-1">
+                    <h3 id="generic-delete-title" class="text-base font-bold text-ink">確認刪除？</h3>
+                    <p id="generic-delete-desc" class="text-xs text-gray-500 leading-relaxed whitespace-nowrap">刪除後不影響舊紀錄，但新學員無法選取。</p>
                 </div>
-                <div class="space-y-2.5 pt-1">
-                    <button onclick="exportBackupJSON()" class="w-full bg-gray-100 hover:bg-gray-200 text-ink text-xs font-semibold py-3 rounded-2xl transition-colors">
-                        先匯出備份 (.json)
-                    </button>
-                    <div class="flex gap-2.5">
-                        <button onclick="closeResetRoleWarning()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold py-3 rounded-2xl transition-colors">取消</button>
-                        <button onclick="confirmResetRole()" class="flex-1 bg-red-500 hover:bg-red-600 text-white text-xs font-semibold py-3 rounded-2xl transition-colors">繼續重選</button>
-                    </div>
+                <div class="flex gap-2.5">
+                    <button onclick="closeGenericDeleteModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold py-3 rounded-2xl transition-colors">取消</button>
+                    <button onclick="confirmGenericDelete()" class="flex-1 bg-red-500 hover:bg-red-600 text-white text-xs font-semibold py-3 rounded-2xl transition-colors">確認刪除</button>
                 </div>
             </div>
         </div>
@@ -1056,10 +1051,20 @@
         <!-- 11. Spotlight 新手導覽遮罩 (z-[60])                        -->
         <!-- ========================================================= -->
         <div id="spotlight-overlay" class="hidden opacity-0 transition-opacity duration-300 absolute inset-0 z-[60] pointer-events-auto">
-            <div id="spotlight-hole" class="absolute rounded-2xl pointer-events-none" style="box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.58); transition: top 0.42s cubic-bezier(0.22, 1, 0.36, 1), left 0.42s cubic-bezier(0.22, 1, 0.36, 1), width 0.42s cubic-bezier(0.22, 1, 0.36, 1), height 0.42s cubic-bezier(0.22, 1, 0.36, 1);"></div>
-            <div id="spotlight-card" class="absolute left-4 right-4 bg-white rounded-3xl p-5 shadow-2xl space-y-3" style="transition: top 0.42s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);">
+            <svg id="spotlight-svg-mask" class="absolute inset-0 w-full h-full pointer-events-none">
+                <defs>
+                    <mask id="spot-svg-hole-mask">
+                        <rect width="100%" height="100%" fill="white"/>
+                        <rect id="spot-mask-rect" x="0" y="0" width="0" height="0" rx="16" ry="16" fill="black"/>
+                    </mask>
+                </defs>
+                <rect width="100%" height="100%" fill="rgba(0, 0, 0, 0.52)" mask="url(#spot-svg-hole-mask)"/>
+            </svg>
+            <div id="spotlight-hole" class="absolute rounded-2xl pointer-events-none"></div>
+            <button id="spotlight-click-target" type="button" onclick="nextSpotlightStep()" class="hidden absolute rounded-2xl bg-transparent cursor-pointer z-[61]" aria-label="點擊前往下一步"></button>
+            <div id="spotlight-card" class="absolute left-4 right-4 bg-white rounded-3xl p-5 shadow-2xl space-y-3 z-[62]" style="transition: top 0.62s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);">
                 <div class="flex items-center justify-between">
-                    <span id="spotlight-step-badge" class="inline-flex items-center bg-ink text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums">1 / 9</span>
+                    <span id="spotlight-step-badge" class="inline-flex items-center bg-ink text-white text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums">1 / 9</span>
                     <button type="button" onclick="endSpotlightTour()" class="text-xs font-semibold text-gray-400 hover:text-ink">跳過導覽</button>
                 </div>
                 <div>
@@ -1307,6 +1312,7 @@
                 selector: '.nav-btn[data-tab="clients"]',
                 padX: 16,
                 padY: 8,
+                allowClickNext: true,
                 title: '前往「學員」分頁',
                 desc: '按一下「學員」分頁（或撳下一步），睇點樣新增學員同管理套票。'
             },
@@ -1323,6 +1329,7 @@
                 selector: '.nav-btn[data-tab="stats"]',
                 padX: 16,
                 padY: 8,
+                allowClickNext: true,
                 title: '前往「管理」分頁',
                 desc: '按一下「管理」分頁（或撳下一步），睇統計圖表同自訂設定。'
             },
@@ -1388,13 +1395,14 @@
                 const tabEl = document.getElementById(`tab-${step.tab}`);
                 if (tabEl && tabEl.classList.contains('hidden')) {
                     switchTab(step.tab);
-                    requestAnimationFrame(() => setTimeout(() => positionSpotlightStep(), 40));
+                    requestAnimationFrame(() => setTimeout(() => positionSpotlightStep(), 60));
                     return;
                 }
             }
             const shell = document.getElementById('app-shell');
             const scroller = document.getElementById('main-scroll');
             const hole = document.getElementById('spotlight-hole');
+            const maskRect = document.getElementById('spot-mask-rect');
             const card = document.getElementById('spotlight-card');
             let target = document.querySelector(step.selector);
             if (step.padCard && target) target = target.closest('.grid') || target;
@@ -1402,56 +1410,111 @@
             if (!target || !shell || !hole || !card) { endSpotlightTour(); return; }
 
             if (step.scrollTopZero && scroller) {
-                scroller.scrollTop = 0;
+                scroller.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
-                target.scrollIntoView({ block: step.scrollAlign || 'nearest' });
+                target.scrollIntoView({ block: step.scrollAlign || 'nearest', behavior: 'smooth' });
             }
-            const shellRect = shell.getBoundingClientRect();
-            let r = target.getBoundingClientRect();
-            if (step.maxItems && target.children.length > step.maxItems) {
-                const lastRect = target.children[step.maxItems - 1].getBoundingClientRect();
-                r = { top: r.top, left: r.left, width: r.width, height: Math.max(80, lastRect.bottom - r.top) };
-            }
-            if (step.includeNext && target.nextElementSibling) {
-                const nextRect = target.nextElementSibling.getBoundingClientRect();
-                r = {
-                    top: r.top,
-                    left: Math.min(r.left, nextRect.left),
-                    width: Math.max(r.width, nextRect.width),
-                    height: Math.min(nextRect.bottom - r.top, shell.clientHeight - 210)
+
+            const animateSpotTo = (targetBox) => {
+                if (window._spotAnimFrame) cancelAnimationFrame(window._spotAnimFrame);
+                const from = window._spotCurrentBox || targetBox;
+                const duration = 620; // 較慢更舒服嘅 620ms 絲滑過渡
+                const startTime = performance.now();
+                const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+                const tick = (now) => {
+                    const p = Math.min(1, (now - startTime) / duration);
+                    const e = easeOutCubic(p);
+                    const cur = {
+                        top: from.top + (targetBox.top - from.top) * e,
+                        left: from.left + (targetBox.left - from.left) * e,
+                        width: from.width + (targetBox.width - from.width) * e,
+                        height: from.height + (targetBox.height - from.height) * e
+                    };
+                    if (maskRect) {
+                        maskRect.setAttribute('x', cur.left.toFixed(1));
+                        maskRect.setAttribute('y', cur.top.toFixed(1));
+                        maskRect.setAttribute('width', Math.max(0, cur.width).toFixed(1));
+                        maskRect.setAttribute('height', Math.max(0, cur.height).toFixed(1));
+                    }
+                    hole.style.top = `${cur.top}px`;
+                    hole.style.left = `${cur.left}px`;
+                    hole.style.width = `${cur.width}px`;
+                    hole.style.height = `${cur.height}px`;
+                    window._spotCurrentBox = cur;
+                    if (p < 1) {
+                        window._spotAnimFrame = requestAnimationFrame(tick);
+                    }
                 };
-            }
-            const borderLeft = shell.clientLeft || 0;
-            const borderTop = shell.clientTop || 0;
-            const innerW = shell.clientWidth;
-            const innerH = shell.clientHeight;
-            const padX = step.padX !== undefined ? step.padX : 6;
-            const padY = step.padY !== undefined ? step.padY : 6;
-            const top = Math.max(8, r.top - (shellRect.top + borderTop) - padY);
-            const left = Math.max(8, r.left - (shellRect.left + borderLeft) - padX);
-            const width = Math.min(innerW - 16, r.width + padX * 2);
-            const height = r.height + padY * 2;
+                window._spotAnimFrame = requestAnimationFrame(tick);
+            };
 
-            hole.style.top = `${top}px`;
-            hole.style.left = `${left}px`;
-            hole.style.width = `${width}px`;
-            hole.style.height = `${height}px`;
+            const applyPosition = () => {
+                const shellRect = shell.getBoundingClientRect();
+                let r = target.getBoundingClientRect();
+                if (step.maxItems && target.children.length > step.maxItems) {
+                    const lastRect = target.children[step.maxItems - 1].getBoundingClientRect();
+                    r = { top: r.top, left: r.left, width: r.width, height: Math.max(80, lastRect.bottom - r.top) };
+                }
+                if (step.includeNext && target.nextElementSibling) {
+                    const nextRect = target.nextElementSibling.getBoundingClientRect();
+                    const navEl = shell.querySelector('nav');
+                    const navTop = navEl ? navEl.getBoundingClientRect().top : shellRect.bottom;
+                    const maxBottom = Math.min(nextRect.bottom, navTop - 10);
+                    r = {
+                        top: r.top,
+                        left: Math.min(r.left, nextRect.left),
+                        width: Math.max(r.width, nextRect.width),
+                        height: Math.max(120, maxBottom - r.top)
+                    };
+                }
+                const borderLeft = shell.clientLeft || 0;
+                const borderTop = shell.clientTop || 0;
+                const innerW = shell.clientWidth;
+                const innerH = shell.clientHeight;
+                const padX = step.padX !== undefined ? step.padX : 6;
+                const padY = step.padY !== undefined ? step.padY : 6;
+                const top = Math.max(8, r.top - (shellRect.top + borderTop) - padY);
+                const left = Math.max(8, r.left - (shellRect.left + borderLeft) - padX);
+                const width = Math.min(innerW - 16, r.width + padX * 2);
+                const height = step.includeNext
+                    ? Math.min(r.height + padY * 2, innerH - 88 - top)
+                    : (r.height + padY * 2);
 
-            document.getElementById('spotlight-step-badge').textContent = `${spotlightStepIndex + 1} / ${SPOTLIGHT_STEPS.length}`;
-            document.getElementById('spotlight-title').textContent = step.title;
-            document.getElementById('spotlight-desc').textContent = step.desc;
-            const prevBtn = document.getElementById('spotlight-prev-btn');
-            if (prevBtn) prevBtn.classList.toggle('hidden', spotlightStepIndex === 0);
-            document.getElementById('spotlight-next-btn').textContent = spotlightStepIndex === SPOTLIGHT_STEPS.length - 1 ? '完成' : '下一步';
+                animateSpotTo({ top, left, width, height });
 
-            const spaceBelow = innerH - (top + height);
-            if (spaceBelow > 180) {
-                card.style.top = `${top + height + 14}px`;
-                card.style.bottom = 'auto';
-            } else {
-                card.style.top = 'auto';
-                card.style.bottom = `${Math.max(16, innerH - top + 14)}px`;
-            }
+                const clickTarget = document.getElementById('spotlight-click-target');
+                if (clickTarget) {
+                    if (step.allowClickNext) {
+                        clickTarget.classList.remove('hidden');
+                        clickTarget.style.top = `${top}px`;
+                        clickTarget.style.left = `${left}px`;
+                        clickTarget.style.width = `${width}px`;
+                        clickTarget.style.height = `${height}px`;
+                    } else {
+                        clickTarget.classList.add('hidden');
+                    }
+                }
+
+                document.getElementById('spotlight-step-badge').textContent = `${spotlightStepIndex + 1} / ${SPOTLIGHT_STEPS.length}`;
+                document.getElementById('spotlight-title').textContent = step.title;
+                document.getElementById('spotlight-desc').textContent = step.desc;
+                const prevBtn = document.getElementById('spotlight-prev-btn');
+                if (prevBtn) prevBtn.classList.toggle('hidden', spotlightStepIndex === 0);
+                document.getElementById('spotlight-next-btn').textContent = spotlightStepIndex === SPOTLIGHT_STEPS.length - 1 ? '完成' : '下一步';
+
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0) scale(1)';
+                const spaceBelow = innerH - (top + height);
+                if (spaceBelow > 180) {
+                    card.style.top = `${top + height + 14}px`;
+                    card.style.bottom = 'auto';
+                } else {
+                    card.style.top = 'auto';
+                    card.style.bottom = `${Math.max(16, innerH - top + 14)}px`;
+                }
+            };
+            requestAnimationFrame(() => setTimeout(applyPosition, 180));
         }
 
         // =========================================================
@@ -1859,7 +1922,18 @@
 
             if (!listEl) return;
             if (booked.length === 0) {
-                listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center border border-gray-100 shadow-card space-y-2"><p class="text-sm font-semibold text-gray-500">呢一日暫無預約</p><button onclick="openAddClientModal()" class="text-xs font-semibold text-blue-600 hover:text-blue-700">+ 安排預約</button></div>`;
+                const [, m, d] = selectedDateISO.split('-').map(Number);
+                listEl.innerHTML = `
+                <div class="bg-white rounded-3xl p-8 text-center border border-gray-100 shadow-card space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center text-2xl mx-auto">📅</div>
+                    <div>
+                        <p class="text-sm font-bold text-ink">${m}月${d}日暫時未有預約學員</p>
+                        <p class="text-xs text-gray-400 mt-1">選擇現有學員排期，或直接建立新學員</p>
+                    </div>
+                    <button type="button" onclick="openAddClientModal()" class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm active:scale-95 transition-all">
+                        + 安排預約
+                    </button>
+                </div>`;
                 return;
             }
             listEl.innerHTML = booked.map(({ client: c, booking: b }) => {
@@ -2307,10 +2381,18 @@
         }
         function deleteService(idx) {
             if (services.length <= 1) return;
-            services.splice(idx, 1);
-            saveState();
-            renderServicesList();
-            syncServiceSelect();
+            const svc = services[idx];
+            openGenericDeleteModal(
+                `刪除課程「${svc.name}」？`,
+                '刪除後不影響舊紀錄，但新學員無法選取。',
+                () => {
+                    services.splice(idx, 1);
+                    saveState();
+                    renderServicesList();
+                    syncServiceSelect();
+                    showToast(`已刪除課程「${svc.name}」`, '🗑️');
+                }
+            );
         }
         function openAddServiceModal() {
             const modal = document.getElementById('add-service-modal');
@@ -2370,19 +2452,47 @@
         }
         function deleteMemberTier(idx) {
             if (memberTiers.length <= 1) return;
-            memberTiers.splice(idx, 1);
-            saveState();
-            renderTiersList();
-            syncMemberTierSelects();
+            const tier = memberTiers[idx];
+            openGenericDeleteModal(
+                `刪除等級「${tier.label.split('（')[0]}」？`,
+                '刪除後不影響舊紀錄，但新學員無法選取。',
+                () => {
+                    memberTiers.splice(idx, 1);
+                    saveState();
+                    renderTiersList();
+                    syncMemberTierSelects();
+                    showToast(`已刪除會員等級`, '🗑️');
+                }
+            );
         }
-        function setChartRange(r) {
-            chartRange = r;
-            const b5 = document.getElementById('range-btn-5m');
-            const b1 = document.getElementById('range-btn-1y');
-            if (b5 && b1) {
-                b5.className = r === '5m' ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-ink shadow-sm transition-all' : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-500 transition-all';
-                b1.className = r === '1y' ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-ink shadow-sm transition-all' : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-500 transition-all';
-            }
+
+        let genericDeleteCallback = null;
+        function openGenericDeleteModal(title, desc, onConfirm) {
+            genericDeleteCallback = onConfirm;
+            document.getElementById('generic-delete-title').textContent = title;
+            document.getElementById('generic-delete-desc').textContent = desc;
+            const modal = document.getElementById('generic-delete-modal');
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => modal.querySelector('.bottom-sheet-backdrop').classList.remove('opacity-0'));
+        }
+        function closeGenericDeleteModal() {
+            const modal = document.getElementById('generic-delete-modal');
+            modal.querySelector('.bottom-sheet-backdrop').classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+            genericDeleteCallback = null;
+        }
+        function confirmGenericDelete() {
+            if (typeof genericDeleteCallback === 'function') genericDeleteCallback();
+            closeGenericDeleteModal();
+        }
+        function setChartRange(range) {
+            chartRange = range;
+            document.getElementById('range-btn-5m').className = range === '5m'
+                ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-ink shadow-sm transition-all'
+                : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-500 transition-all';
+            document.getElementById('range-btn-1y').className = range === '1y'
+                ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-ink shadow-sm transition-all'
+                : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-500 transition-all';
             renderMonthlyChart();
         }
         function shiftStatsYear(delta) {
