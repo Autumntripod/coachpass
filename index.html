@@ -370,7 +370,7 @@
                 <!-- 頂部問候語 + 角色膠囊 -->
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                        <p class="text-[11px] font-semibold text-gray-400 tracking-wide">12月27日 · 星期日</p>
+                        <p id="home-date-label" class="text-[11px] font-semibold text-gray-400 tracking-wide">12月28日 · 星期一</p>
                         <h1 id="home-greeting" class="text-2xl font-bold text-ink tracking-tight mt-0.5 truncate">早晨，Alex 教練</h1>
                     </div>
                     <div class="shrink-0 flex items-center gap-1.5 bg-white border border-gray-200/80 shadow-sm px-3 py-1.5 rounded-full text-xs font-semibold text-gray-700">
@@ -483,7 +483,7 @@
                     </div>
                 </div>
 
-                <!-- 個人資料與重選角色（移回最上） -->
+                <!-- 個人資料與重選角色 -->
                 <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-bold text-ink">個人資料</h3>
@@ -583,7 +583,7 @@
         </main>
 
         <!-- ========================================================= -->
-        <!-- 3. 浮動 Toast 提示條 (5秒自動淡出, z-[70] 確保高於彈窗)    -->
+        <!-- 3. 浮動 Toast 提示條 (3.5秒自動淡出, z-[70])               -->
         <!-- ========================================================= -->
         <div id="toast-bar" class="toast-bar pointer-events-none opacity-0 translate-y-4 absolute left-4 right-4 bottom-24 z-[70] bg-ink/95 backdrop-blur text-white rounded-2xl px-4 py-3 shadow-float flex items-center justify-between gap-3">
             <div class="flex items-center gap-2 min-w-0">
@@ -631,7 +631,6 @@
         <div id="deduct-sheet" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
             <div onclick="closeDeductSheet()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
             <div class="bottom-sheet-panel translate-y-full relative bg-canvas rounded-t-[28px] max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
-                <!-- 固定 Header -->
                 <div class="shrink-0 px-6 pt-4 pb-3 flex items-center justify-between border-b border-gray-200/60 bg-canvas">
                     <div class="flex items-center gap-3">
                         <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold border border-emerald-200/70">✓</div>
@@ -644,10 +643,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
-
-                <!-- 可捲動內容 (統一分層白卡設計) -->
                 <div class="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-3.5">
-                    <!-- 彈性切換今堂課程項目 -->
                     <div class="bg-white rounded-2xl p-3.5 shadow-card border border-gray-100 space-y-2">
                         <p class="text-[11px] font-semibold text-gray-400">今堂課程（可即時切換）</p>
                         <div id="sheet-service-switcher" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
@@ -662,14 +658,11 @@
                             <input id="sheet-custom-note-input" type="text" oninput="onCustomNoteInput()" placeholder="輸入自訂項目或簡短備註..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-ink/10">
                         </div>
                     </div>
-
                     <div class="bg-white rounded-2xl p-3.5 shadow-card border border-gray-100 space-y-1.5">
                         <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">WhatsApp 訊息預覽</p>
                         <p id="sheet-wa-preview" class="text-xs text-gray-700 whitespace-pre-line leading-relaxed"></p>
                     </div>
                 </div>
-
-                <!-- 固定底部按鈕 (左：WhatsApp 次要掣 / 右：完成 主按鈕) -->
                 <div class="shrink-0 px-5 py-4 border-t border-gray-200/60 flex items-center gap-2.5 bg-white">
                     <button onclick="sendWhatsAppConfirm()" class="px-4 py-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/70 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
                         <span>WhatsApp 通知</span>
@@ -687,7 +680,6 @@
         <div id="client-detail-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
             <div onclick="closeClientDetail()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
             <div class="bottom-sheet-panel translate-y-full relative bg-canvas rounded-t-[28px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-                <!-- 固定 Header -->
                 <div class="shrink-0 px-6 pt-4 pb-3 flex items-center justify-between bg-canvas border-b border-gray-200/60">
                     <span class="text-sm font-bold text-ink">學員專屬檔案</span>
                     <div class="flex items-center gap-2">
@@ -699,10 +691,7 @@
                         </button>
                     </div>
                 </div>
-
-                <!-- 可捲動內容 -->
                 <div class="flex-1 overflow-y-auto no-scrollbar px-6 py-4 space-y-4">
-                    <!-- MEMBER PASS 卡片 -->
                     <div id="member-pass-card" class="rounded-[24px] p-5 text-white shadow-lg space-y-5" style="background: linear-gradient(135deg, #111827, #374151);">
                         <div class="flex items-start justify-between">
                             <div>
@@ -725,7 +714,6 @@
                         <p id="pass-powered-by" class="hidden text-center text-[10px] text-white/50 pt-1">Powered by CoachPass</p>
                     </div>
 
-                    <!-- 手動編輯學員套票面板 -->
                     <div id="detail-edit-panel" class="hidden bg-white rounded-2xl p-4 shadow-card border border-amber-200/80 space-y-3">
                         <div class="flex items-center justify-between">
                             <h4 class="text-xs font-bold text-ink">手動修正套票資料</h4>
@@ -759,7 +747,6 @@
                         </div>
                     </div>
 
-                    <!-- 聯絡電話 & 一鍵 WhatsApp -->
                     <div id="detail-contact-card" class="bg-white rounded-2xl px-4 py-3 shadow-card border border-gray-100 flex items-center justify-between gap-3">
                         <div class="min-w-0">
                             <p class="text-[10px] font-semibold text-gray-400">聯絡電話</p>
@@ -770,7 +757,6 @@
                         </button>
                     </div>
 
-                    <!-- 下次上堂日期與時間（支援一鍵改期） -->
                     <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
                         <div class="flex items-center justify-between gap-2">
                             <div>
@@ -787,7 +773,6 @@
                         <div id="detail-bookings-list" class="space-y-2"></div>
                     </div>
 
-                    <!-- 操作按鈕 -->
                     <div class="grid grid-cols-2 gap-2.5">
                         <button onclick="copyClientLink()" class="bg-ink text-white text-xs font-semibold py-3 rounded-2xl hover:bg-gray-800 transition-colors">
                             複製專屬查詢 Link
@@ -803,7 +788,6 @@
                         ↩ 復原今日扣堂 (+1)
                     </button>
 
-                    <!-- 上堂紀錄時間軸 -->
                     <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
                         <div class="flex items-center justify-between">
                             <h4 class="text-xs font-bold text-gray-500">課程分佈統計</h4>
@@ -817,7 +801,6 @@
                         <div id="detail-timeline" class="space-y-3"></div>
                     </div>
 
-                    <!-- 編輯模式才顯示：刪除此學員 -->
                     <button id="detail-delete-client-btn" onclick="openDeleteClientConfirm()" class="hidden w-full bg-red-50 hover:bg-red-100 text-red-600 border border-red-200/70 text-xs font-semibold py-3 rounded-2xl transition-colors">
                         刪除此學員
                     </button>
@@ -838,7 +821,6 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                         </button>
                     </div>
-                    <!-- 雙模式切換：現有學員 vs 建立新學員 -->
                     <div id="add-mode-switcher" class="grid grid-cols-2 bg-gray-100 p-1 rounded-2xl">
                         <button type="button" id="add-mode-existing-btn" onclick="setAddModalMode('existing')" class="py-1.5 rounded-xl text-xs font-semibold bg-white text-ink shadow-sm transition-all">
                             選擇現有學員
@@ -849,7 +831,6 @@
                     </div>
                 </div>
                 <div class="flex-1 overflow-y-auto no-scrollbar px-6 py-4 space-y-3.5">
-                    <!-- 模式 A: 選擇現有學員 -->
                     <div id="add-existing-fields" class="space-y-3.5">
                         <div class="space-y-1">
                             <label class="text-[11px] font-semibold text-gray-500">選擇學員</label>
@@ -868,7 +849,6 @@
                         </div>
                     </div>
 
-                    <!-- 模式 B: 建立新學員 -->
                     <div id="add-new-fields" class="hidden space-y-3.5">
                         <div class="space-y-1">
                             <label class="text-[11px] font-semibold text-gray-500">學員姓名</label>
@@ -898,7 +878,7 @@
                         </div>
                         <div class="space-y-1">
                             <label class="text-[11px] font-semibold text-gray-500">首次上堂日期</label>
-                            <input id="new-client-date" type="date" value="2026-12-27" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none">
+                            <input id="new-client-date" type="date" value="2026-12-28" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none">
                         </div>
                         <div class="space-y-1">
                             <label class="text-[11px] font-semibold text-gray-500">套票到期日</label>
@@ -1111,6 +1091,14 @@
     <script>
         const STORAGE_KEY = 'coachpass_v1_state';
 
+        // 自動讀取真實系統日期
+        const _now = new Date();
+        const _todayYear = _now.getFullYear();
+        const _todayMonth = _now.getMonth(); // 0-based
+        const _todayDay = _now.getDate();
+        const _todayWeekdays = ['日', '一', '二', '三', '四', '五', '六'];
+        const TODAY_ISO = `${_todayYear}-${String(_todayMonth + 1).padStart(2, '0')}-${String(_todayDay).padStart(2, '0')}`;
+
         function saveState() {
             try {
                 const payload = {
@@ -1188,10 +1176,10 @@
                     { id: 's2', name: '體態調整與伸展', colorId: 'forest', tags: ['肩頸放鬆', '下背伸展', '筋膜放鬆'] }
                 ],
                 clients: [
-                    { id: 'c1', name: '陳大文', phone: '85291234567', serviceId: 's1', course: '1-on-1 私人訓練', nextDate: '2026-12-27', time: '10:00', total: 10, remaining: 8, expiry: '2027-03-31', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月20日', note: '完成課堂 · 背+二頭', type: 'lesson' }, { date: '12月10日', note: '購買 10 堂套票', type: 'purchase' }] },
-                    { id: 'c2', name: '林嘉欣', phone: '85298765432', serviceId: 's2', course: '體態調整與伸展', nextDate: '2026-12-27', time: '14:30', total: 12, remaining: 2, expiry: '2027-01-31', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月21日', note: '完成課堂 · 肩頸放鬆', type: 'lesson' }] },
-                    { id: 'c3', name: '黃浩然', phone: '85261239876', serviceId: 's1', course: '1-on-1 私人訓練', nextDate: '2026-12-27', time: '19:00', total: 10, remaining: 1, expiry: '2027-01-15', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月18日', note: '完成課堂 · 下身／練腿', type: 'lesson' }] },
-                    { id: 'c4', name: '李美玲', phone: '85293334444', serviceId: 's2', course: '體態調整與伸展', nextDate: '2026-12-28', time: '16:00', total: 8, remaining: 0, expiry: '2026-12-20', todayBooked: false, todayDoneCount: 0, history: [{ date: '12月05日', note: '完成最後 1 堂', type: 'lesson' }] }
+                    { id: 'c1', name: '陳大文', phone: '85291234567', serviceId: 's1', course: '1-on-1 私人訓練', nextDate: TODAY_ISO, time: '10:00', total: 10, remaining: 8, expiry: '2027-03-31', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月20日', note: '完成課堂 · 背+二頭', type: 'lesson' }, { date: '12月10日', note: '購買 10 堂套票', type: 'purchase' }] },
+                    { id: 'c2', name: '林嘉欣', phone: '85298765432', serviceId: 's2', course: '體態調整與伸展', nextDate: TODAY_ISO, time: '14:30', total: 12, remaining: 2, expiry: '2027-01-31', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月21日', note: '完成課堂 · 肩頸放鬆', type: 'lesson' }] },
+                    { id: 'c3', name: '黃浩然', phone: '85261239876', serviceId: 's1', course: '1-on-1 私人訓練', nextDate: TODAY_ISO, time: '19:00', total: 10, remaining: 1, expiry: '2027-01-15', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月18日', note: '完成課堂 · 下身／練腿', type: 'lesson' }] },
+                    { id: 'c4', name: '李美玲', phone: '85293334444', serviceId: 's2', course: '體態調整與伸展', nextDate: TODAY_ISO, time: '16:00', total: 8, remaining: 0, expiry: '2026-12-20', todayBooked: false, todayDoneCount: 0, history: [{ date: '12月05日', note: '完成最後 1 堂', type: 'lesson' }] }
                 ]
             },
             pilates: {
@@ -1202,8 +1190,8 @@
                     { id: 's2', name: 'Mat Pilates 墊上', colorId: 'slate', tags: ['呼吸控制', '背部強化', '姿勢矯正'] }
                 ],
                 clients: [
-                    { id: 'c1', name: '林嘉欣', phone: '85298765432', serviceId: 's1', course: 'Reformer 私人課', nextDate: '2026-12-27', time: '11:00', total: 12, remaining: 8, expiry: '2027-03-15', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月22日', note: '完成課堂 · 核心穩定', type: 'lesson' }] },
-                    { id: 'c2', name: '張曼玉', phone: '85294445555', serviceId: 's2', course: 'Mat Pilates 墊上', nextDate: '2026-12-27', time: '16:00', total: 10, remaining: 2, expiry: '2027-01-20', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月19日', note: '完成課堂 · 姿勢矯正', type: 'lesson' }] }
+                    { id: 'c1', name: '林嘉欣', phone: '85298765432', serviceId: 's1', course: 'Reformer 私人課', nextDate: TODAY_ISO, time: '11:00', total: 12, remaining: 8, expiry: '2027-03-15', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月22日', note: '完成課堂 · 核心穩定', type: 'lesson' }] },
+                    { id: 'c2', name: '張曼玉', phone: '85294445555', serviceId: 's2', course: 'Mat Pilates 墊上', nextDate: TODAY_ISO, time: '16:00', total: 10, remaining: 2, expiry: '2027-01-20', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月19日', note: '完成課堂 · 姿勢矯正', type: 'lesson' }] }
                 ]
             },
             music: {
@@ -1214,8 +1202,8 @@
                     { id: 's2', name: '樂理進修', colorId: 'slate', tags: ['音階', '聽力訓練', '和聲分析'] }
                 ],
                 clients: [
-                    { id: 'c1', name: '吳家樂', phone: '85292221111', serviceId: 's1', course: '結他個別課', nextDate: '2026-12-27', time: '16:00', total: 8, remaining: 2, expiry: '2027-01-30', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月20日', note: '完成課堂 · 指彈技巧', type: 'lesson' }] },
-                    { id: 'c2', name: '周柏豪', phone: '85295556666', serviceId: 's1', course: '結他個別課', nextDate: '2026-12-27', time: '17:30', total: 10, remaining: 6, expiry: '2027-03-15', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月21日', note: '完成課堂 · 基礎和弦', type: 'lesson' }] }
+                    { id: 'c1', name: '吳家樂', phone: '85292221111', serviceId: 's1', course: '結他個別課', nextDate: TODAY_ISO, time: '16:00', total: 8, remaining: 2, expiry: '2027-01-30', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月20日', note: '完成課堂 · 指彈技巧', type: 'lesson' }] },
+                    { id: 'c2', name: '周柏豪', phone: '85295556666', serviceId: 's1', course: '結他個別課', nextDate: TODAY_ISO, time: '17:30', total: 10, remaining: 6, expiry: '2027-03-15', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月21日', note: '完成課堂 · 基礎和弦', type: 'lesson' }] }
                 ]
             },
             tennis: {
@@ -1225,7 +1213,7 @@
                     { id: 's1', name: '網球個別指導', colorId: 'forest', tags: ['發球練習', '正手抽擊', '反手調整', '腳步訓練'] }
                 ],
                 clients: [
-                    { id: 'c1', name: '何偉豪', phone: '85296667777', serviceId: 's1', course: '網球個別指導', nextDate: '2026-12-27', time: '09:00', total: 10, remaining: 7, expiry: '2027-04-01', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月22日', note: '完成課堂 · 發球練習', type: 'lesson' }] }
+                    { id: 'c1', name: '何偉豪', phone: '85296667777', serviceId: 's1', course: '網球個別指導', nextDate: TODAY_ISO, time: '09:00', total: 10, remaining: 7, expiry: '2027-04-01', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月22日', note: '完成課堂 · 發球練習', type: 'lesson' }] }
                 ]
             },
             physio: {
@@ -1235,7 +1223,7 @@
                     { id: 's1', name: '運動復康評估', colorId: 'slate', tags: ['關節鬆動', '肌力評估', '拉筋放鬆'] }
                 ],
                 clients: [
-                    { id: 'c1', name: '鄭伊健', phone: '85297778888', serviceId: 's1', course: '運動復康評估', nextDate: '2026-12-27', time: '15:00', total: 8, remaining: 5, expiry: '2027-03-01', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月18日', note: '完成課堂 · 關節鬆動', type: 'lesson' }] }
+                    { id: 'c1', name: '鄭伊健', phone: '85297778888', serviceId: 's1', course: '運動復康評估', nextDate: TODAY_ISO, time: '15:00', total: 8, remaining: 5, expiry: '2027-03-01', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月18日', note: '完成課堂 · 關節鬆動', type: 'lesson' }] }
                 ]
             },
             swim: {
@@ -1245,7 +1233,7 @@
                     { id: 's1', name: '自由式改良課', colorId: 'slate', tags: ['換氣節奏', '划水動作', '打腿訓練'] }
                 ],
                 clients: [
-                    { id: 'c1', name: '歐鎧淳', phone: '85298889999', serviceId: 's1', course: '自由式改良課', nextDate: '2026-12-27', time: '08:00', total: 10, remaining: 4, expiry: '2027-02-28', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月21日', note: '完成課堂 · 換氣節奏', type: 'lesson' }] }
+                    { id: 'c1', name: '歐鎧淳', phone: '85298889999', serviceId: 's1', course: '自由式改良課', nextDate: TODAY_ISO, time: '08:00', total: 10, remaining: 4, expiry: '2027-02-28', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月21日', note: '完成課堂 · 換氣節奏', type: 'lesson' }] }
                 ]
             },
             custom: {
@@ -1255,7 +1243,7 @@
                     { id: 's1', name: '自訂個別課程', colorId: 'burgundy', tags: ['基礎練習', '重點指導', '進階技巧'] }
                 ],
                 clients: [
-                    { id: 'c1', name: '示範學員', phone: '85290000000', serviceId: 's1', course: '自訂個別課程', nextDate: '2026-12-27', time: '18:00', total: 10, remaining: 9, expiry: '2027-06-30', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月20日', note: '購買 10 堂套票', type: 'purchase' }] }
+                    { id: 'c1', name: '示範學員', phone: '85290000000', serviceId: 's1', course: '自訂個別課程', nextDate: TODAY_ISO, time: '18:00', total: 10, remaining: 9, expiry: '2027-06-30', todayBooked: true, todayDoneCount: 0, history: [{ date: '12月20日', note: '購買 10 堂套票', type: 'purchase' }] }
                 ]
             }
         };
@@ -1285,100 +1273,35 @@
         let isClientPreviewMode = false;
         let isDetailEditMode = false;
         let editingHistoryIndex = null;
-        let selectedNewServiceColor = 'charcoal';
         let lastDeductAction = null;
         let lastDeletedHistory = null;
         let toastTimer = null;
 
         let chartRange = '5m';
-        let statsYear = 2026;
+        let statsYear = _todayYear;
         let isDemoMode = false;
         const baseYearMonthlyCounts = [28, 34, 30, 39, 36, 42, 35, 32, 38, 41, 44]; // 1-11月
 
-        // 日曆狀態：預設今日 2026-12-27
-        const TODAY_ISO = '2026-12-27';
         let selectedDateISO = TODAY_ISO;
-        let calViewYear = 2026;
-        let calViewMonth = 11; // 0-based: 11 = 12月
+        let calViewYear = _todayYear;
+        let calViewMonth = _todayMonth;
 
         // =========================================================
         // Spotlight 新手導覽 (9 步互動式跨分頁)
         // =========================================================
         let spotlightStepIndex = 0;
         const SPOTLIGHT_STEPS = [
-            {
-                tab: 'today',
-                selector: '#home-overview-group',
-                padCard: false,
-                title: '工作室概覽',
-                desc: '一眼睇晒你嘅角色、今日預約同本月總堂數，數據會即時更新。'
-            },
-            {
-                tab: 'today',
-                selector: '#week-calendar-strip',
-                padParent: true,
-                title: '日程與月曆',
-                desc: '點選任何一日即可切換當日名單；按右邊「月曆」可自由安排其他月份。'
-            },
-            {
-                tab: 'today',
-                selector: '#today-list',
-                maxItems: 2,
-                padCard: false,
-                title: '一撳「-1」扣堂',
-                desc: '上完堂點右側「-1」即扣堂；點時間可改期。'
-            },
-            {
-                tab: 'today',
-                selector: 'nav',
-                padCard: false,
-                title: '三大核心分頁',
-                desc: '底部可隨時喺「今日」、「學員」同「管理」之間切換。'
-            },
-            {
-                tab: 'today',
-                selector: '.nav-btn[data-tab="clients"]',
-                padX: 16,
-                padY: 8,
-                allowClickNext: true,
-                title: '前往「學員」分頁',
-                desc: '按一下「學員」分頁（或撳下一步），睇點樣新增學員同管理套票。'
-            },
-            {
-                tab: 'clients',
-                selector: '#clients-add-btn',
-                padX: 10,
-                padY: 10,
-                title: '新增學員',
-                desc: '按右上角「+」可一鍵建立新學員或為現有學員安排預約。'
-            },
-            {
-                tab: 'clients',
-                selector: '.nav-btn[data-tab="stats"]',
-                padX: 16,
-                padY: 8,
-                allowClickNext: true,
-                title: '前往「管理」分頁',
-                desc: '按一下「管理」分頁（或撳下一步），睇統計圖表同自訂設定。'
-            },
-            {
-                tab: 'stats',
-                selector: '#settings-services-card',
-                includeNext: true,
-                scrollAlign: 'center',
-                title: '課程與會員等級',
-                desc: '呢度可自訂課程項目、快速標籤，同埋 Member Pass 嘅會員等級與配色。'
-            },
-            {
-                tab: 'stats',
-                selector: '#replay-tour-btn',
-                padX: 10,
-                padY: 6,
-                scrollTopZero: true,
-                title: '隨時重溫教學',
-                desc: '日後想再睇一次呢個導覽，隨時撳呢個「重溫教學」按鈕就得！'
-            }
+            { tab: 'today', selector: '#home-overview-group', padCard: false, title: '工作室概覽', desc: '一眼睇晒你嘅角色、今日預約同本月總堂數，數據會即時更新。' },
+            { tab: 'today', selector: '#week-calendar-strip', padParent: true, title: '日程與月曆', desc: '點選任何一日即可切換當日名單；按右邊「月曆」可自由安排其他月份。' },
+            { tab: 'today', selector: '#today-list', maxItems: 2, padCard: false, title: '一撳「-1」扣堂', desc: '上完堂點右側「-1」即扣堂；點時間可改期。' },
+            { tab: 'today', selector: 'nav', padCard: false, title: '三大核心分頁', desc: '底部可隨時喺「今日」、「學員」同「管理」之間切換。' },
+            { tab: 'today', selector: '.nav-btn[data-tab="clients"]', padX: 16, padY: 8, allowClickNext: true, title: '前往「學員」分頁', desc: '按一下「學員」分頁（或撳下一步），睇點樣新增學員同管理套票。' },
+            { tab: 'clients', selector: '#clients-add-btn', padX: 10, padY: 10, title: '新增學員', desc: '按右上角「+」可一鍵建立新學員或為現有學員安排預約。' },
+            { tab: 'clients', selector: '.nav-btn[data-tab="stats"]', padX: 16, padY: 8, allowClickNext: true, title: '前往「管理」分頁', desc: '按一下「管理」分頁（或撳下一步），睇統計圖表同自訂設定。' },
+            { tab: 'stats', selector: '#settings-services-card', includeNext: true, scrollAlign: 'center', title: '課程與會員等級', desc: '呢度可自訂課程項目、快速標籤，同埋 Member Pass 嘅會員等級與配色。' },
+            { tab: 'stats', selector: '#replay-tour-btn', padX: 10, padY: 6, scrollTopZero: true, title: '隨時重溫教學', desc: '日後想再睇一次呢個導覽，隨時撳呢個「重溫教學」按鈕就得！' }
         ];
+
         function startSpotlightTour() {
             spotlightStepIndex = 0;
             const firstTab = SPOTLIGHT_STEPS[0].tab || 'today';
@@ -1437,19 +1360,19 @@
             if (step.padParent && target) target = target.parentElement || target;
             if (!target || !shell || !hole || !card) { endSpotlightTour(); return; }
 
+            // 先即時滾動到目標位置，避免 smooth scroll 未完成就量度 getBoundingClientRect() 導致走位
             if (step.scrollTopZero && scroller) {
-                scroller.scrollTo({ top: 0, behavior: 'smooth' });
+                scroller.scrollTop = 0;
             } else {
-                target.scrollIntoView({ block: step.scrollAlign || 'nearest', behavior: 'smooth' });
+                target.scrollIntoView({ block: step.scrollAlign || 'center', behavior: 'instant' });
             }
 
             const animateSpotTo = (targetBox) => {
                 if (window._spotAnimFrame) cancelAnimationFrame(window._spotAnimFrame);
                 const from = window._spotCurrentBox || targetBox;
-                const duration = 620; // 較慢更舒服嘅 620ms 絲滑過渡
+                const duration = 620;
                 const startTime = performance.now();
                 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-
                 const tick = (now) => {
                     const p = Math.min(1, (now - startTime) / duration);
                     const e = easeOutCubic(p);
@@ -1470,9 +1393,7 @@
                     hole.style.width = `${cur.width}px`;
                     hole.style.height = `${cur.height}px`;
                     window._spotCurrentBox = cur;
-                    if (p < 1) {
-                        window._spotAnimFrame = requestAnimationFrame(tick);
-                    }
+                    if (p < 1) window._spotAnimFrame = requestAnimationFrame(tick);
                 };
                 window._spotAnimFrame = requestAnimationFrame(tick);
             };
@@ -1542,7 +1463,7 @@
                     card.style.bottom = `${Math.max(16, innerH - top + 14)}px`;
                 }
             };
-            requestAnimationFrame(() => setTimeout(applyPosition, 180));
+            requestAnimationFrame(() => requestAnimationFrame(applyPosition));
         }
 
         // =========================================================
@@ -1772,7 +1693,7 @@
                     nextDate: TODAY_ISO, time: '19:00',
                     bookings: [{ id: 'b_' + Date.now(), date: TODAY_ISO, time: '19:00', done: false }],
                     total, remaining: total, expiry: '2027-03-31', todayBooked: true, todayDoneCount: 0,
-                    history: [{ date: '今日 12月27日', note: `購買 ${total} 堂套票`, type: 'purchase' }]
+                    history: [{ date: `今日 ${_todayMonth + 1}月${_todayDay}日`, note: `購買 ${total} 堂套票`, type: 'purchase' }]
                 }] : [];
                 isDemoMode = false;
             }
@@ -1816,12 +1737,15 @@
             return '晚安';
         }
         function getCurrentMonthTotal() {
-            const base = isDemoMode ? baseYearMonthlyCounts.reduce((a, b) => a + b, 0) : 0;
             const decBase = isDemoMode ? 46 : 0;
             const doneCount = clients.reduce((sum, c) => sum + (c.todayDoneCount || 0), 0);
             return decBase + doneCount;
         }
         function updateProfileDisplay() {
+            const dateLabelEl = document.getElementById('home-date-label');
+            if (dateLabelEl) {
+                dateLabelEl.textContent = `${_todayMonth + 1}月${_todayDay}日 · 星期${_todayWeekdays[_now.getDay()]}`;
+            }
             const titleSuffix = userTitle ? ` ${userTitle}` : '';
             const greetingEl = document.getElementById('home-greeting');
             if (greetingEl) greetingEl.textContent = `${getGreetingText()}，${userName}${titleSuffix}`;
@@ -2079,7 +2003,7 @@
             selectedQuickNote = '';
             isCustomNoteActive = false;
             if (!Array.isArray(client.history)) client.history = [];
-            const entry = { date: '今日 12月27日', note: `完成課堂 · ${svc.name}`, type: 'lesson' };
+            const entry = { date: `今日 ${_todayMonth + 1}月${_todayDay}日`, note: `完成課堂 · ${svc.name}`, type: 'lesson' };
             client.history.unshift(entry);
             lastDeductAction = { clientId: client.id, historyRef: entry };
             saveState();
@@ -2562,13 +2486,13 @@
         function renderMonthlyChart() {
             const chartEl = document.getElementById('monthly-chart');
             if (!chartEl) return;
-            const monthTotal = statsYear === 2026 ? getCurrentMonthTotal() : 0;
-            const all12 = statsYear === 2026 ? (isDemoMode ? [...baseYearMonthlyCounts, monthTotal] : [0,0,0,0,0,0,0,0,0,0,0,monthTotal]) : new Array(12).fill(0);
+            const monthTotal = statsYear === _todayYear ? getCurrentMonthTotal() : 0;
+            const all12 = statsYear === _todayYear ? (isDemoMode ? [...baseYearMonthlyCounts, monthTotal] : [0,0,0,0,0,0,0,0,0,0,0,monthTotal]) : new Array(12).fill(0);
             const data = chartRange === '5m' ? all12.slice(7).map((v, i) => ({ m: `${i + 8}月`, v })) : all12.map((v, i) => ({ m: `${i + 1}月`, v }));
             const maxV = Math.max(10, ...data.map(d => d.v));
             document.getElementById('stats-chart-total').textContent = monthTotal;
             const badge = document.getElementById('stats-trend-badge');
-            if (badge) badge.textContent = (statsYear === 2026 && isDemoMode) ? `↗ 較上月 +${(((monthTotal - 44) / 44) * 100).toFixed(1)}%` : `${statsYear} 年度累計`;
+            if (badge) badge.textContent = (statsYear === _todayYear && isDemoMode) ? `↗ 較上月 +${(((monthTotal - 44) / 44) * 100).toFixed(1)}%` : `${statsYear} 年度累計`;
             chartEl.innerHTML = data.map((d, idx) => {
                 const h = Math.max(4, Math.round((d.v / maxV) * 84));
                 const isLast = idx === data.length - 1;
@@ -2667,7 +2591,7 @@
                 id: 'c' + Date.now(), name, phone, serviceId: svc.id, course: svc.name, tierColorId,
                 nextDate: date, time, bookings: [{ id: 'b_' + Date.now(), date, time, done: false }],
                 total, remaining: total, expiry, todayBooked: date === TODAY_ISO, todayDoneCount: 0,
-                history: [{ date: '今日 12月27日', note: `購買 ${total} 堂套票`, type: 'purchase' }]
+                history: [{ date: `今日 ${_todayMonth + 1}月${_todayDay}日`, note: `購買 ${total} 堂套票`, type: 'purchase' }]
             });
             nameEl.value = '';
             saveState();
@@ -2794,6 +2718,18 @@
             };
             reader.readAsText(file);
         }
+        function openFullCalendar() {
+            const [y, m] = selectedDateISO.split('-').map(Number);
+            calViewYear = y;
+            calViewMonth = m - 1;
+            renderFullCalendar();
+            const modal = document.getElementById('full-calendar-modal');
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.querySelector('.bottom-sheet-backdrop').classList.remove('opacity-0');
+                modal.querySelector('.bottom-sheet-panel').classList.remove('translate-y-full');
+            });
+        }
         function closeFullCalendar() {
             const modal = document.getElementById('full-calendar-modal');
             modal.querySelector('.bottom-sheet-backdrop').classList.add('opacity-0');
@@ -2834,6 +2770,8 @@
             loadState();
             setTheme(currentTheme);
             updateProfileDisplay();
+            const statsYearEl = document.getElementById('stats-year-label');
+            if (statsYearEl) statsYearEl.textContent = statsYear;
             if (!hasCompletedOnboarding) {
                 openOnboarding(false);
             }
