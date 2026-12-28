@@ -652,11 +652,11 @@
                 </div>
                 <div class="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-3">
                     <div class="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-card space-y-2">
-                        <p class="text-[11px] font-bold text-gray-400">今堂課程（可即時切換）</p>
+                        <p class="text-[11px] font-bold text-gray-400">本次課程（可即時切換）</p>
                         <div id="sheet-service-switcher" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
                     </div>
                     <div class="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-card space-y-2">
-                        <p class="text-[11px] font-bold text-gray-400">今日上堂項目（可選）</p>
+                        <p class="text-[11px] font-bold text-gray-400">本次上課重點（可選）</p>
                         <div id="sheet-quick-chips" class="flex flex-wrap gap-2"></div>
                         <div id="sheet-custom-note-wrap" class="hidden pt-1">
                             <input id="sheet-custom-note-input" type="text" oninput="onCustomNoteInput()" placeholder="輸入自訂重點..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-ink focus:outline-none">
@@ -690,6 +690,14 @@
                     </div>
                 </div>
                 <div class="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-3.5">
+                    <!-- 視角切換與複製連結列（置於 Member Pass 上方） -->
+                    <div class="flex items-center justify-between px-1">
+                        <span class="text-[11px] font-semibold text-gray-400">學員專屬會員卡</span>
+                        <div class="flex items-center gap-3">
+                            <button id="preview-mode-btn" type="button" onclick="toggleClientPreviewMode()" class="text-[11px] font-semibold text-gray-600 hover:text-ink transition-colors">預覽學員視角</button>
+                            <button type="button" onclick="copyClientLink()" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 transition-colors">複製連結</button>
+                        </div>
+                    </div>
                     <!-- Member Pass 卡片 -->
                     <div id="member-pass-card" class="rounded-3xl p-5 text-white shadow-lg space-y-5" style="background: linear-gradient(135deg, #111827, #374151);">
                         <div class="flex items-start justify-between gap-2">
@@ -785,10 +793,6 @@
                     <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
                         <div class="flex items-center justify-between">
                             <p class="text-xs font-bold text-ink">上堂紀錄</p>
-                            <div class="flex items-center gap-2">
-                                <button id="preview-mode-btn" type="button" onclick="toggleClientPreviewMode()" class="text-[11px] font-semibold text-gray-500 hover:text-ink">預覽學員視角</button>
-                                <button type="button" onclick="copyClientLink()" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700">複製連結</button>
-                            </div>
                         </div>
                         <div id="detail-timeline" class="space-y-2.5"></div>
                     </div>
@@ -1865,9 +1869,20 @@
             if (!listEl) return;
             if (booked.length === 0) {
                 listEl.innerHTML = `
-                <div class="bg-white rounded-2xl p-8 text-center border border-gray-100 shadow-card space-y-2">
-                    <p class="text-sm font-bold text-ink">呢一日暫時冇預約</p>
-                    <p class="text-xs text-gray-400">可前往「學員」分頁按「+」安排新預約</p>
+                <div class="bg-white rounded-2xl p-8 text-center border border-gray-100 shadow-card flex flex-col items-center justify-center gap-2.5">
+                    <div class="w-11 h-11 rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <rect x="3" y="4" width="18" height="17" rx="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M8 2v4M16 2v4M3 10h18" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="space-y-0.5">
+                        <p class="text-sm font-bold text-ink">此日期暫無預約</p>
+                        <p class="text-xs text-gray-400">點選下方按鈕即可為當日安排預約</p>
+                    </div>
+                    <button type="button" onclick="openAddClientModal()" class="mt-1 px-4 py-2 rounded-full bg-ink hover:bg-gray-800 active:scale-95 text-white text-xs font-semibold shadow-sm transition-all">
+                        + 安排預約
+                    </button>
                 </div>`;
                 return;
             }
@@ -1935,11 +1950,11 @@
                 if (clients.length === 0) {
                     listEl.innerHTML = `
                     <div class="bg-white rounded-2xl p-8 text-center border border-gray-100 shadow-card space-y-2">
-                        <p class="text-sm font-bold text-ink">暫未有學員</p>
-                        <p class="text-xs text-gray-400">按右上角「+」新增第一位學員</p>
+                        <p class="text-sm font-bold text-ink">暫無學員資料</p>
+                        <p class="text-xs text-gray-400">點擊右上角「+」新增第一位學員</p>
                     </div>`;
                 } else {
-                    listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center border border-gray-100 shadow-card"><p class="text-xs text-gray-400">未搵到符合條件嘅學員</p></div>`;
+                    listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center border border-gray-100 shadow-card"><p class="text-xs text-gray-400">找不到符合條件的學員</p></div>`;
                 }
                 return;
             }
@@ -2089,7 +2104,7 @@
         }
         function buildWaMessage(client) {
             const svc = getServiceById(activeDeductServiceId || client.serviceId);
-            const noteLine = selectedQuickNote ? `今堂重點：${selectedQuickNote}\n` : '';
+            const noteLine = selectedQuickNote ? `本次重點：${selectedQuickNote}\n` : '';
             const coach = userTitle ? `${userName} ${userTitle}` : userName;
             const tpl = document.getElementById('wa-template')?.value?.trim();
             if (tpl) {
@@ -2102,7 +2117,7 @@
                     .replace(/\{expiry\}/g, client.expiry || '-')
                     .replace(/\{coach\}/g, coach);
             }
-            return `Hi ${client.name}，今日嘅「${svc.name}」已完成，已扣除 1 堂。\n\n${noteLine}套票剩餘：${client.remaining} / ${client.total} 堂\n有效期至：${client.expiry || '-'}\n\n— ${coach}`;
+            return `Hi ${client.name}，今天的「${svc.name}」已完成，已扣除 1 堂。\n\n${noteLine}套票剩餘：${client.remaining} / ${client.total} 堂\n有效期至：${client.expiry || '-'}\n\n— ${coach}`;
         }
         function updateWaPreview(client) {
             const el = document.getElementById('sheet-wa-preview');
@@ -2756,16 +2771,18 @@
             }
             if (grid) grid.innerHTML = html;
         }
+        let isInitialized = false;
         function initApp() {
             try {
                 loadState();
+            } catch (e) {
+                console.warn('loadState skipped:', e);
+            }
+            try {
                 setTheme(currentTheme);
                 updateProfileDisplay();
                 const statsYearEl = document.getElementById('stats-year-label');
                 if (statsYearEl) statsYearEl.textContent = statsYear;
-                if (!hasCompletedOnboarding) {
-                    openOnboarding(false);
-                }
                 renderTodayView();
                 renderClientsList();
                 renderServicesList();
@@ -2774,13 +2791,16 @@
                 syncServiceSelect();
                 syncMemberTierSelects();
                 initBottomSheetSwipe();
+                if (!hasCompletedOnboarding) {
+                    openOnboarding(false);
+                }
             } catch (err) {
                 console.error('CoachPass init error:', err);
             }
         }
 
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initApp);
+            document.addEventListener('DOMContentLoaded', initApp, { once: true });
         } else {
             initApp();
         }
