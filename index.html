@@ -199,10 +199,14 @@
             font-variant-numeric: tabular-nums;
         }
         .bottom-sheet-backdrop {
-            transition: opacity 0.25s ease;
+            transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .bottom-sheet-panel {
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+        }
+        #deduct-sheet .bottom-sheet-panel {
+            transform-origin: center bottom;
+            will-change: transform, opacity;
         }
         .toast-bar {
             transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
@@ -231,14 +235,12 @@
             0% { transform: scale(0.45); opacity: 0.95; }
             100% { transform: scale(1.75); opacity: 0; }
         }
-        /* 強制輸入框繼承主字體，避免原生數字/時間/日期欄位字體不一致 */
         input, select, textarea {
             font-family: inherit;
             box-sizing: border-box;
             max-width: 100%;
             min-width: 0;
         }
-        /* 修正 iOS Safari 原生 date / time 輸入框強制撐開、凸出卡片或 overlap 的問題 */
         input[type="date"],
         input[type="time"] {
             position: relative;
@@ -259,7 +261,6 @@
             height: 100%;
             cursor: pointer;
         }
-        /* 美化圓形顏色選取器，移除正方形邊框 */
         input[type="color"].round-color-picker {
             -webkit-appearance: none;
             appearance: none;
@@ -284,11 +285,8 @@
     <!-- 手機外框容器 -->
     <div id="app-shell" class="relative w-full sm:max-w-[410px] h-[100dvh] sm:h-[844px] bg-canvas sm:rounded-[40px] sm:border-[10px] sm:border-gray-900 shadow-2xl overflow-hidden flex flex-col">
 
-        <!-- ========================================================= -->
-        <!-- 1. ONBOARDING MODAL: 3 步 iPhone 式設定精靈 (z-50)        -->
-        <!-- ========================================================= -->
+        <!-- 1. ONBOARDING MODAL: 3 步 iPhone 式設定精靈 (z-50) -->
         <div id="onboarding-modal" class="hidden absolute inset-0 z-50 bg-canvas flex flex-col">
-            <!-- 固定頂部: 進度條 + 跳過/取消 -->
             <div class="shrink-0 px-6 pt-6 pb-3 flex items-center justify-between border-b border-gray-200/60 bg-canvas">
                 <div class="flex items-center gap-2.5">
                     <div class="inline-flex items-center gap-2 bg-ink text-white text-xs font-bold px-3 py-1.5 rounded-full">
@@ -297,26 +295,20 @@
                     <span id="ob-step-indicator" class="text-[11px] font-semibold text-gray-400 tabular-nums">1 / 3</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button id="onboarding-skip-btn" type="button" onclick="nextOnboardingStep(false)" class="hidden text-xs font-semibold text-gray-500 hover:text-ink px-2.5 py-1 rounded-full bg-gray-200/60">
-                        跳過
-                    </button>
-                    <button id="onboarding-close-btn" type="button" onclick="closeOnboarding()" class="hidden text-xs font-semibold text-gray-500 hover:text-ink px-2.5 py-1 rounded-full bg-gray-200/60">
-                        取消
-                    </button>
+                    <button id="onboarding-skip-btn" type="button" onclick="nextOnboardingStep(false)" class="hidden text-xs font-semibold text-gray-500 hover:text-ink px-2.5 py-1 rounded-full bg-gray-200/60">跳過</button>
+                    <button id="onboarding-close-btn" type="button" onclick="closeOnboarding()" class="hidden text-xs font-semibold text-gray-500 hover:text-ink px-2.5 py-1 rounded-full bg-gray-200/60">取消</button>
                 </div>
             </div>
             <div class="w-full h-1 bg-gray-200/70 shrink-0">
                 <div id="ob-progress-bar" class="h-full bg-ink transition-all duration-300" style="width: 33.33%"></div>
             </div>
 
-            <!-- STEP 1: 建立你的工作室 -->
+            <!-- STEP 1 -->
             <div id="ob-step-1" class="flex-1 overflow-y-auto no-scrollbar px-6 py-4 space-y-5">
                 <div>
                     <h2 class="text-2xl font-bold tracking-tight text-ink">建立你嘅工作室</h2>
                     <p class="text-xs text-gray-500 mt-1">輸入你嘅名同稱呼，再揀選導師類型即可載入預設課程。</p>
                 </div>
-
-                <!-- 姓名與稱呼輸入 -->
                 <div class="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-card grid grid-cols-2 gap-3">
                     <div class="space-y-1">
                         <label class="text-[11px] font-semibold text-gray-500">你的名字</label>
@@ -327,12 +319,9 @@
                         <input id="ob-user-title" type="text" placeholder="例如：教練 / 老師" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink/10">
                     </div>
                 </div>
-
-                <!-- 7 種角色選擇 -->
                 <div class="space-y-2.5">
                     <p class="text-xs font-semibold text-gray-500">選擇導師類型（7 選 1）</p>
                     <div id="ob-role-grid" class="grid grid-cols-1 gap-2.5"></div>
-                    <!-- 其他／自訂展開輸入欄位 -->
                     <div id="ob-custom-fields" class="hidden bg-purple-50/60 border border-purple-200/70 rounded-2xl p-4 space-y-2.5">
                         <input id="ob-custom-role-name" type="text" placeholder="自訂職業名稱（例如：寵物美容師 / 畫畫導師）" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs text-ink focus:outline-none">
                         <input id="ob-custom-program-name" type="text" placeholder="第一個課程項目（例如：油畫基礎班）" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs text-ink focus:outline-none">
@@ -340,7 +329,7 @@
                 </div>
             </div>
 
-            <!-- STEP 2: 預覽／自訂你的課程項目 -->
+            <!-- STEP 2 -->
             <div id="ob-step-2" class="hidden flex-1 overflow-y-auto no-scrollbar px-6 py-5 space-y-5">
                 <div>
                     <h2 class="text-2xl font-bold tracking-tight text-ink">設定你嘅課程項目</h2>
@@ -351,13 +340,11 @@
                     <p class="text-xs font-semibold text-gray-600">快速新增課程項目（可選）</p>
                     <input id="ob-new-service-name" type="text" placeholder="項目名稱（例如：進階彈唱 / 伸展放鬆）" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink/10">
                     <input id="ob-new-service-tags" type="text" placeholder="標籤（逗號分隔，如：和弦,節奏,視譜）" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-ink/10">
-                    <button type="button" onclick="obAddService()" class="w-full bg-gray-100 hover:bg-gray-200 text-ink text-xs font-semibold py-2.5 rounded-xl transition-colors">
-                        + 加入呢個課程項目
-                    </button>
+                    <button type="button" onclick="obAddService()" class="w-full bg-gray-100 hover:bg-gray-200 text-ink text-xs font-semibold py-2.5 rounded-xl transition-colors">+ 加入呢個課程項目</button>
                 </div>
             </div>
 
-            <!-- STEP 3: 新增第一位學員 -->
+            <!-- STEP 3 -->
             <div id="ob-step-3" class="hidden flex-1 overflow-y-auto no-scrollbar px-6 py-5 space-y-5">
                 <div>
                     <h2 class="text-2xl font-bold tracking-tight text-ink">加埋你第一位學員</h2>
@@ -385,58 +372,45 @@
                 </div>
             </div>
 
-            <!-- 底部固定按鈕區 -->
             <div class="shrink-0 px-6 py-4 bg-white border-t border-gray-100 space-y-2.5">
                 <div class="flex items-center gap-2.5">
-                    <button id="ob-back-btn" type="button" onclick="prevOnboardingStep()" class="hidden px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold py-3.5 rounded-2xl transition-all">
-                        上一步
-                    </button>
-                    <button id="ob-next-btn" type="button" onclick="nextOnboardingStep(false)" class="flex-1 bg-ink hover:bg-gray-800 active:scale-[0.98] transition-all text-white text-sm font-semibold py-3.5 rounded-2xl shadow-sm">
-                        下一步
-                    </button>
+                    <button id="ob-back-btn" type="button" onclick="prevOnboardingStep()" class="hidden px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold py-3.5 rounded-2xl transition-all">上一步</button>
+                    <button id="ob-next-btn" type="button" onclick="nextOnboardingStep(false)" class="flex-1 bg-ink hover:bg-gray-800 active:scale-[0.98] transition-all text-white text-sm font-semibold py-3.5 rounded-2xl shadow-sm">下一步</button>
                 </div>
-                <button id="ob-demo-btn" type="button" onclick="nextOnboardingStep(true)" class="hidden w-full bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-semibold py-2.5 rounded-xl transition-colors">
-                    先載入示範數據試用
-                </button>
+                <button id="ob-demo-btn" type="button" onclick="nextOnboardingStep(true)" class="hidden w-full bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-semibold py-2.5 rounded-xl transition-colors">先載入示範數據試用</button>
             </div>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- 2. 主內容區域 (可捲動)                                    -->
-        <!-- ========================================================= -->
+        <!-- 2. 主內容區域 -->
         <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar pb-24">
 
-            <!-- TAB 1: 今日 (HOME) -->
+            <!-- TAB 1: 今日 -->
             <section id="tab-today" class="px-5 pt-7 space-y-5">
                 <div id="home-overview-group" class="space-y-4">
-                <!-- 頂部問候語 + 角色膠囊 -->
-                <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                        <p id="home-date-label" class="text-[11px] font-semibold text-gray-400 tracking-wide">12月28日 · 星期一</p>
-                        <h1 id="home-greeting" class="text-2xl font-bold text-ink tracking-tight mt-0.5 truncate">早晨，Alex 教練</h1>
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p id="home-date-label" class="text-[11px] font-semibold text-gray-400 tracking-wide">12月28日 · 星期一</p>
+                            <h1 id="home-greeting" class="text-2xl font-bold text-ink tracking-tight mt-0.5 truncate">早晨，Alex 教練</h1>
+                        </div>
+                        <div class="shrink-0 flex items-center gap-1.5 bg-white border border-gray-200/80 shadow-sm px-3 py-1.5 rounded-full text-xs font-semibold text-gray-700">
+                            <span id="home-role-emoji">🏋️</span>
+                            <span id="home-role-label">健身教練</span>
+                        </div>
                     </div>
-                    <div class="shrink-0 flex items-center gap-1.5 bg-white border border-gray-200/80 shadow-sm px-3 py-1.5 rounded-full text-xs font-semibold text-gray-700">
-                        <span id="home-role-emoji">🏋️</span>
-                        <span id="home-role-label">健身教練</span>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100">
+                            <p class="text-[11px] font-semibold text-gray-400">今日預約</p>
+                            <p class="mt-1 tabular-nums"><span id="stat-today-count" class="text-2xl font-bold text-ink">0</span><span class="text-xs text-gray-400 ml-1">堂</span></p>
+                            <p id="stat-today-done" class="text-[11px] font-medium text-emerald-600 mt-1 tabular-nums">已完成 0 堂</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100">
+                            <p class="text-[11px] font-semibold text-gray-400">本月總堂數</p>
+                            <p class="mt-1 tabular-nums"><span id="stat-month-count" class="text-2xl font-bold text-ink">0</span><span class="text-xs text-gray-400 ml-1">堂</span></p>
+                            <p id="stat-home-trend" class="text-[11px] font-medium text-gray-400 mt-1 tabular-nums">本月累計</p>
+                        </div>
                     </div>
                 </div>
 
-                <!-- 統計數據卡片（今日預約 / 本月總堂數） -->
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100">
-                        <p class="text-[11px] font-semibold text-gray-400">今日預約</p>
-                        <p class="mt-1 tabular-nums"><span id="stat-today-count" class="text-2xl font-bold text-ink">0</span><span class="text-xs text-gray-400 ml-1">堂</span></p>
-                        <p id="stat-today-done" class="text-[11px] font-medium text-emerald-600 mt-1 tabular-nums">已完成 0 堂</p>
-                    </div>
-                    <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100">
-                        <p class="text-[11px] font-semibold text-gray-400">本月總堂數</p>
-                        <p class="mt-1 tabular-nums"><span id="stat-month-count" class="text-2xl font-bold text-ink">0</span><span class="text-xs text-gray-400 ml-1">堂</span></p>
-                        <p id="stat-home-trend" class="text-[11px] font-medium text-gray-400 mt-1 tabular-nums">本月累計</p>
-                    </div>
-                </div>
-                </div>
-
-                <!-- 續費雷達橫幅 -->
                 <button id="renewal-banner" onclick="goToLowBalance()" class="hidden w-full bg-amber-50 border border-amber-200/80 rounded-2xl px-4 py-3 flex items-center justify-between text-left active:scale-[0.99] transition-transform">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span class="text-base shrink-0">⚠️</span>
@@ -445,21 +419,16 @@
                     <span class="text-xs font-bold text-amber-700 shrink-0 ml-2">查看 ›</span>
                 </button>
 
-                <!-- 試用模式提示條（可一鍵清空示範數據） -->
                 <div id="demo-mode-banner" class="hidden w-full bg-blue-50 border border-blue-200/80 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
                     <span class="text-[11px] font-medium text-blue-800 truncate">目前顯示示範數據試用中</span>
-                    <button onclick="clearDemoData()" class="shrink-0 text-[11px] font-bold text-blue-700 hover:text-blue-900 underline underline-offset-2">
-                        清空並空白開始
-                    </button>
+                    <button onclick="clearDemoData()" class="shrink-0 text-[11px] font-bold text-blue-700 hover:text-blue-900 underline underline-offset-2">清空並空白開始</button>
                 </div>
 
-                <!-- 今日名單 -->
                 <div class="space-y-3">
                     <div class="flex items-center justify-between">
                         <h2 id="lbl-today-list-title" class="text-xs font-bold text-gray-500 uppercase tracking-wider">今日預約名單</h2>
                         <span id="lbl-today-list-hint" class="text-[11px] text-gray-400">點選時間可改期 · 點選「-1」扣堂</span>
                     </div>
-                    <!-- 7 日迷你日曆條 -->
                     <div class="flex items-center gap-2">
                         <div id="week-calendar-strip" class="flex-1 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
                         <button type="button" onclick="openFullCalendar()" class="shrink-0 h-[62px] px-3 rounded-2xl bg-white border border-gray-200/80 shadow-sm flex flex-col items-center justify-center gap-1 text-gray-600 hover:text-ink hover:bg-gray-50 active:scale-95 transition-all" aria-label="展開完整月曆">
@@ -474,7 +443,7 @@
                 </div>
             </section>
 
-            <!-- TAB 2: 學員 (CLIENTS) -->
+            <!-- TAB 2: 學員 -->
             <section id="tab-clients" class="hidden px-5 pt-7 space-y-4">
                 <div class="flex items-center justify-between">
                     <div>
@@ -485,47 +454,35 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                     </button>
                 </div>
-
-                <!-- 搜尋框 -->
                 <div class="relative">
                     <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.1 5.1a7.5 7.5 0 0011.55 11.55z"/></svg>
                     <input id="client-search" type="text" oninput="renderClientsList()" placeholder="搜尋學員姓名或課程項目..." class="w-full bg-white border border-gray-200/80 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-ink placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ink/10 shadow-card">
                 </div>
-
-                <!-- 篩選膠囊 -->
                 <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
                     <button onclick="setClientFilter('all')" data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ink text-white shrink-0">全部</button>
                     <button onclick="setClientFilter('low')" data-filter="low" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-gray-200 text-gray-600 shrink-0">即將續費 (剩 2 堂內)</button>
                     <button onclick="setClientFilter('expired')" data-filter="expired" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-gray-200 text-gray-600 shrink-0">已到期</button>
                 </div>
-
                 <div id="clients-list" class="space-y-3 pt-1"></div>
             </section>
 
-            <!-- TAB 3: 管理 (STATS & SETTINGS) -->
+            <!-- TAB 3: 管理 -->
             <section id="tab-stats" class="hidden px-5 pt-7 space-y-5">
                 <div class="flex items-start justify-between gap-2">
                     <div>
                         <h1 id="lbl-stats-title" class="text-2xl font-bold text-ink tracking-tight">管理</h1>
                         <p id="lbl-stats-sub" class="text-xs text-gray-400 mt-0.5">管理個人資料、課程項目與數據統計</p>
                     </div>
-                    <!-- 淺色 / 深色 主題切換（太陽 / 月亮圖示） -->
                     <div class="flex items-center bg-gray-200/70 p-0.5 rounded-xl shrink-0">
                         <button id="theme-btn-light" onclick="setTheme('light')" class="p-1.5 rounded-lg bg-white text-ink shadow-sm transition-all" aria-label="淺色模式">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <circle cx="12" cy="12" r="4"/>
-                                <path stroke-linecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-                            </svg>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
                         </button>
                         <button id="theme-btn-dark" onclick="setTheme('dark')" class="p-1.5 rounded-lg text-gray-500 transition-all" aria-label="深色模式">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
-                            </svg>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
                         </button>
                     </div>
                 </div>
 
-                <!-- 個人資料與重選角色 -->
                 <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-bold text-ink">個人資料</h3>
@@ -539,9 +496,7 @@
                             <p class="text-xs font-bold text-ink">Demo 錄屏模式</p>
                             <p class="text-[11px] text-gray-400">開啟點擊光圈特效並隱藏藍色示範提示</p>
                         </div>
-                        <button id="demo-record-toggle-btn" type="button" onclick="toggleDemoRecordMode()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">
-                            已關閉
-                        </button>
+                        <button id="demo-record-toggle-btn" type="button" onclick="toggleDemoRecordMode()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">已關閉</button>
                     </div>
                     <div class="grid grid-cols-2 gap-3 pt-1">
                         <div class="space-y-1 min-w-0">
@@ -555,7 +510,6 @@
                     </div>
                 </div>
 
-                <!-- 授課堂數統計圖表 -->
                 <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
@@ -578,7 +532,6 @@
                     <div id="monthly-chart" class="flex items-end justify-between gap-1.5 h-[120px] pt-4 overflow-x-auto no-scrollbar"></div>
                 </div>
 
-                <!-- 我的課程項目 -->
                 <div id="settings-services-card" class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div>
@@ -590,7 +543,6 @@
                     <div id="services-list" class="space-y-2"></div>
                 </div>
 
-                <!-- 會員等級與卡面配色 -->
                 <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
                     <div>
                         <h3 class="text-sm font-bold text-ink">會員等級與卡面配色</h3>
@@ -604,7 +556,6 @@
                     </div>
                 </div>
 
-                <!-- WhatsApp 訊息範本 -->
                 <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-2.5">
                     <div>
                         <h3 class="text-sm font-bold text-ink">WhatsApp 確認訊息範本</h3>
@@ -618,7 +569,6 @@
 — {coach}</textarea>
                 </div>
 
-                <!-- 備份與還原 -->
                 <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
                     <div>
                         <h3 class="text-sm font-bold text-ink">資料備份與還原</h3>
@@ -635,9 +585,7 @@
             </section>
         </main>
 
-        <!-- ========================================================= -->
-        <!-- 3. 底部固定導覽列                                         -->
-        <!-- ========================================================= -->
+        <!-- 3. 底部固定導覽列 -->
         <nav class="shrink-0 bg-white/95 backdrop-blur-md border-t border-gray-100 px-6 py-2.5 flex items-center justify-around z-30">
             <button type="button" data-tab="today" onclick="switchTab('today')" class="nav-btn flex flex-col items-center gap-0.5 text-ink py-1 px-4 rounded-xl transition-colors">
                 <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path stroke-linecap="round" d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/></svg>
@@ -653,9 +601,7 @@
             </button>
         </nav>
 
-        <!-- ========================================================= -->
-        <!-- 4. Toast 通知列                                           -->
-        <!-- ========================================================= -->
+        <!-- 4. Toast 通知列 -->
         <div id="toast-bar" class="toast-bar opacity-0 translate-y-4 pointer-events-none absolute bottom-20 left-4 right-4 z-[70] bg-ink text-white rounded-2xl px-4 py-3 shadow-float flex items-center justify-between gap-3">
             <div class="flex items-center gap-2 min-w-0">
                 <span id="toast-icon" class="text-sm shrink-0">✓</span>
@@ -664,12 +610,10 @@
             <button id="toast-undo-btn" type="button" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold">復原</button>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- 5. 扣堂確認 Bottom Sheet                                  -->
-        <!-- ========================================================= -->
+        <!-- 5. 扣堂確認 Bottom Sheet -->
         <div id="deduct-sheet" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
             <div onclick="closeDeductSheet()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
-            <div class="bottom-sheet-panel translate-y-full relative bg-canvas rounded-t-[28px] max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="bottom-sheet-panel translate-y-full opacity-0 scale-[0.96] relative bg-canvas rounded-t-[28px] max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
                 <div class="shrink-0 px-6 pt-4 pb-3 flex items-center justify-between border-b border-gray-200/70 bg-white">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -708,9 +652,7 @@
             </div>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- 6. 學員專屬檔案 Bottom Sheet                              -->
-        <!-- ========================================================= -->
+        <!-- 6. 學員專屬檔案 Bottom Sheet -->
         <div id="client-detail-modal" class="hidden absolute inset-0 z-40 flex flex-col justify-end">
             <div onclick="closeClientDetail()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
             <div class="bottom-sheet-panel translate-y-full relative bg-canvas rounded-t-[28px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
@@ -724,7 +666,6 @@
                     </div>
                 </div>
                 <div class="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-3.5">
-                    <!-- 視角切換與複製連結列（置於 Member Pass 上方） -->
                     <div class="flex items-center justify-between px-1">
                         <span class="text-[11px] font-semibold text-gray-400">學員專屬會員卡</span>
                         <div class="flex items-center gap-3">
@@ -732,7 +673,6 @@
                             <button type="button" onclick="copyClientLink()" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 transition-colors">複製連結</button>
                         </div>
                     </div>
-                    <!-- Member Pass 卡片 -->
                     <div id="member-pass-card" class="rounded-3xl p-5 text-white shadow-lg space-y-5" style="background: linear-gradient(135deg, #111827, #374151);">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
@@ -755,7 +695,6 @@
                         <p id="pass-powered-by" class="hidden text-[10px] text-white/50 text-center pt-1 border-t border-white/10">Powered by CoachPass</p>
                     </div>
 
-                    <!-- 手動編輯面板 -->
                     <div id="detail-edit-panel" class="hidden bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 space-y-3">
                         <div class="flex items-center justify-between">
                             <p class="text-xs font-bold text-ink">手動修正套票資料</p>
@@ -789,7 +728,6 @@
                         </div>
                     </div>
 
-                    <!-- 聯絡電話與 WhatsApp -->
                     <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 flex items-center justify-between gap-3">
                         <div class="min-w-0">
                             <p class="text-[11px] font-semibold text-gray-400">聯絡電話</p>
@@ -798,12 +736,10 @@
                         <button type="button" onclick="openClientWhatsApp()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-full transition-colors">WhatsApp</button>
                     </div>
 
-                    <!-- 續堂／購買套票入口 -->
                     <button type="button" onclick="openRenewModal(activeDetailClientId)" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/70 text-xs font-bold py-3 rounded-2xl transition-colors flex items-center justify-center gap-1.5">
                         <span>+ 續堂／購買新套票</span>
                     </button>
 
-                    <!-- 即將預約列表 -->
                     <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
                         <div class="flex items-center justify-between gap-2">
                             <div>
@@ -814,21 +750,15 @@
                         </div>
                         <p id="detail-overbook-warning" class="hidden text-[11px] font-medium text-amber-600 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2"></p>
                         <div id="detail-bookings-list" class="space-y-2"></div>
-                        <button type="button" onclick="downloadICSForActiveDetail()" class="w-full bg-blue-50 text-blue-700 border border-blue-200/70 text-xs font-semibold py-2.5 rounded-2xl hover:bg-blue-100 transition-colors">
-                            📅 加入手機行事曆 (.ics · 含 15 分鐘前提醒)
-                        </button>
-                        <button id="detail-undo-btn" type="button" onclick="undoFromDetailModal()" class="hidden w-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-semibold py-2.5 rounded-2xl hover:bg-emerald-100 transition-colors">
-                            ↩ 復原今日扣堂 (+1)
-                        </button>
+                        <button type="button" onclick="downloadICSForActiveDetail()" class="w-full bg-blue-50 text-blue-700 border border-blue-200/70 text-xs font-semibold py-2.5 rounded-2xl hover:bg-blue-100 transition-colors">📅 加入手機行事曆 (.ics · 含 15 分鐘前提醒)</button>
+                        <button id="detail-undo-btn" type="button" onclick="undoFromDetailModal()" class="hidden w-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-semibold py-2.5 rounded-2xl hover:bg-emerald-100 transition-colors">↩ 復原今日扣堂 (+1)</button>
                     </div>
 
-                    <!-- 課程分佈統計 -->
                     <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
                         <p class="text-xs font-bold text-ink">課堂重點分佈</p>
                         <div id="detail-course-recap" class="flex items-center gap-4"></div>
                     </div>
 
-                    <!-- 上堂紀錄 Timeline -->
                     <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
                         <div class="flex items-center justify-between">
                             <p class="text-xs font-bold text-ink">上堂紀錄</p>
@@ -836,16 +766,12 @@
                         <div id="detail-timeline" class="space-y-2.5"></div>
                     </div>
 
-                    <button id="detail-delete-client-btn" type="button" onclick="openDeleteClientConfirm()" class="hidden w-full bg-red-50 hover:bg-red-100 text-red-600 border border-red-200/70 text-xs font-bold py-3 rounded-2xl transition-colors">
-                        刪除此學員
-                    </button>
+                    <button id="detail-delete-client-btn" type="button" onclick="openDeleteClientConfirm()" class="hidden w-full bg-red-50 hover:bg-red-100 text-red-600 border border-red-200/70 text-xs font-bold py-3 rounded-2xl transition-colors">刪除此學員</button>
                 </div>
             </div>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- 7. 新增學員／安排預約 Bottom Sheet                        -->
-        <!-- ========================================================= -->
+        <!-- 7. 新增學員／安排預約 Bottom Sheet -->
         <div id="add-client-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
             <div onclick="closeAddClientModal()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
             <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] max-h-[88vh] flex flex-col shadow-2xl">
@@ -867,9 +793,7 @@
                             <label class="text-[11px] font-semibold text-gray-500">選擇學員</label>
                             <select id="book-existing-client" onchange="updateOverbookWarning()" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-ink focus:outline-none"></select>
                         </div>
-                        <p id="book-overbook-warning" class="hidden text-[11px] font-medium text-amber-600 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2">
-                            提醒：此學員現有預約已達剩餘堂數，新增後可能需要續費。
-                        </p>
+                        <p id="book-overbook-warning" class="hidden text-[11px] font-medium text-amber-600 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2">提醒：此學員現有預約已達剩餘堂數，新增後可能需要續費。</p>
                         <div class="grid grid-cols-2 gap-3">
                             <div class="space-y-1 min-w-0">
                                 <label class="text-[11px] font-semibold text-gray-500">上堂日期</label>
@@ -920,23 +844,17 @@
                     </div>
                 </div>
                 <div class="shrink-0 px-6 py-4 border-t border-gray-100 bg-white">
-                    <button id="add-modal-submit-btn" onclick="submitAddModal()" class="w-full bg-ink hover:bg-gray-800 text-white text-sm font-semibold py-3.5 rounded-2xl shadow-sm transition-all">
-                        確認安排預約
-                    </button>
+                    <button id="add-modal-submit-btn" onclick="submitAddModal()" class="w-full bg-ink hover:bg-gray-800 text-white text-sm font-semibold py-3.5 rounded-2xl shadow-sm transition-all">確認安排預約</button>
                 </div>
             </div>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- 8.6 刪除學員確認彈窗 (z-50)                               -->
-        <!-- ========================================================= -->
+        <!-- 8.6 刪除學員確認彈窗 -->
         <div id="delete-client-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-6">
             <div onclick="closeDeleteClientConfirm()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>
             <div class="relative bg-white rounded-[28px] p-6 w-full max-w-[320px] shadow-2xl space-y-4 text-center">
                 <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10"/>
-                    </svg>
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10"/></svg>
                 </div>
                 <div class="space-y-1">
                     <h3 class="text-base font-bold text-ink">刪除此學員？</h3>
@@ -949,16 +867,12 @@
             </div>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- 8.62 通用刪除確認彈窗 (課程 / 會員等級, z-50)             -->
-        <!-- ========================================================= -->
+        <!-- 8.62 通用刪除確認彈窗 -->
         <div id="generic-delete-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-6">
             <div onclick="closeGenericDeleteModal()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>
             <div class="relative bg-white rounded-[28px] p-6 w-full max-w-[320px] shadow-2xl space-y-4 text-center">
                 <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10"/>
-                    </svg>
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10"/></svg>
                 </div>
                 <div class="space-y-1">
                     <h3 id="generic-delete-title" class="text-base font-bold text-ink">確認刪除？</h3>
@@ -971,24 +885,18 @@
             </div>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- 8.65 重選導師角色確認彈窗 (z-50)                          -->
-        <!-- ========================================================= -->
+        <!-- 8.65 重選導師角色確認彈窗 -->
         <div id="reset-role-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-6">
             <div onclick="closeResetRoleWarning()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>
             <div class="relative bg-white rounded-[28px] p-6 w-full max-w-[320px] shadow-2xl space-y-4 text-center">
                 <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
-                    </svg>
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
                 </div>
                 <div class="space-y-1">
                     <h3 class="text-base font-bold text-ink">重選導師角色？</h3>
                     <p class="text-xs text-gray-500 leading-relaxed">重設將覆蓋現有課程及學員資料，建議先匯出備份。</p>
                 </div>
-                <button type="button" onclick="exportBackupJSON()" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/70 text-xs font-semibold py-2.5 rounded-2xl transition-colors">
-                    先匯出備份 (.json)
-                </button>
+                <button type="button" onclick="exportBackupJSON()" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/70 text-xs font-semibold py-2.5 rounded-2xl transition-colors">先匯出備份 (.json)</button>
                 <div class="flex gap-2.5">
                     <button onclick="closeResetRoleWarning()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold py-3 rounded-2xl transition-colors">取消</button>
                     <button onclick="confirmResetRole()" class="flex-1 bg-red-500 hover:bg-red-600 text-white text-xs font-semibold py-3 rounded-2xl transition-colors">確認重選</button>
@@ -996,9 +904,7 @@
             </div>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- 8.7 修改預約日期與時間 Bottom Sheet (z-50)                 -->
-        <!-- ========================================================= -->
+        <!-- 8.7 修改預約日期與時間 Bottom Sheet -->
         <div id="time-picker-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
             <div onclick="closeTimePicker()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
             <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] p-6 space-y-4 shadow-2xl">
@@ -1021,12 +927,8 @@
                         <input id="tp-input" type="time" value="19:00" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none">
                     </div>
                 </div>
-                <p id="tp-overbook-warning" class="hidden text-[11px] font-medium text-amber-600 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2">
-                    提醒：此學員現有預約已達剩餘堂數，新增後可能需要續費。
-                </p>
-                <button onclick="downloadICSFromTimePicker()" class="w-full bg-blue-50 text-blue-700 border border-blue-200/70 text-xs font-semibold py-2.5 rounded-2xl hover:bg-blue-100 transition-colors">
-                    📅 加入手機行事曆 (.ics · 含 15 分鐘前提醒)
-                </button>
+                <p id="tp-overbook-warning" class="hidden text-[11px] font-medium text-amber-600 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2">提醒：此學員現有預約已達剩餘堂數，新增後可能需要續費。</p>
+                <button onclick="downloadICSFromTimePicker()" class="w-full bg-blue-50 text-blue-700 border border-blue-200/70 text-xs font-semibold py-2.5 rounded-2xl hover:bg-blue-100 transition-colors">📅 加入手機行事曆 (.ics · 含 15 分鐘前提醒)</button>
                 <div class="flex gap-2.5 pt-1">
                     <button onclick="closeTimePicker()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold py-3 rounded-2xl transition-colors">取消</button>
                     <button onclick="saveTimePicker()" class="flex-1 bg-ink hover:bg-gray-800 text-white text-xs font-semibold py-3 rounded-2xl transition-colors">儲存預約</button>
@@ -1034,9 +936,7 @@
             </div>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- 9. 新增課程項目 Bottom Sheet (z-50)                       -->
-        <!-- ========================================================= -->
+        <!-- 9. 新增課程項目 Bottom Sheet -->
         <div id="add-service-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
             <div onclick="closeAddServiceModal()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
             <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] max-h-[85vh] flex flex-col shadow-2xl">
@@ -1057,16 +957,12 @@
                     </div>
                 </div>
                 <div class="shrink-0 px-6 py-4 border-t border-gray-100 bg-white">
-                    <button onclick="submitNewService()" class="w-full bg-ink hover:bg-gray-800 text-white text-sm font-semibold py-3.5 rounded-2xl shadow-sm transition-all">
-                        儲存課程項目
-                    </button>
+                    <button onclick="submitNewService()" class="w-full bg-ink hover:bg-gray-800 text-white text-sm font-semibold py-3.5 rounded-2xl shadow-sm transition-all">儲存課程項目</button>
                 </div>
             </div>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- 10. 完整月曆排期 Bottom Sheet (z-50)                       -->
-        <!-- ========================================================= -->
+        <!-- 10. 完整月曆排期 Bottom Sheet -->
         <div id="full-calendar-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
             <div onclick="closeFullCalendar()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
             <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] p-6 space-y-4 shadow-2xl">
@@ -1088,9 +984,7 @@
             </div>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- 10.5 續堂／購買套票 Bottom Sheet (z-50)                    -->
-        <!-- ========================================================= -->
+        <!-- 10.5 續堂／購買套票 Bottom Sheet -->
         <div id="renew-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
             <div onclick="closeRenewModal()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
             <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] p-6 space-y-4 shadow-2xl">
@@ -1131,9 +1025,7 @@
             </div>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- 11. Spotlight 新手導覽遮罩 (z-[60])                        -->
-        <!-- ========================================================= -->
+        <!-- 11. Spotlight 新手導覽遮罩 -->
         <div id="spotlight-overlay" class="hidden opacity-0 transition-opacity duration-300 absolute inset-0 z-[60] pointer-events-auto">
             <svg id="spotlight-svg-mask" class="absolute inset-0 w-full h-full pointer-events-none">
                 <defs>
@@ -1166,11 +1058,9 @@
 
     <script>
         const STORAGE_KEY = 'coachpass_v1_state';
-
-        // 自動讀取真實系統日期
         const _now = new Date();
         const _todayYear = _now.getFullYear();
-        const _todayMonth = _now.getMonth(); // 0-based
+        const _todayMonth = _now.getMonth();
         const _todayDay = _now.getDate();
         const _todayWeekdays = ['日', '一', '二', '三', '四', '五', '六'];
         const TODAY_ISO = `${_todayYear}-${String(_todayMonth + 1).padStart(2, '0')}-${String(_todayDay).padStart(2, '0')}`;
@@ -1188,9 +1078,7 @@
                     waTemplate: document.getElementById('wa-template')?.value || ''
                 };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-            } catch (e) {
-                console.warn('saveState failed:', e);
-            }
+            } catch (e) { console.warn('saveState failed:', e); }
         }
 
         function loadState() {
@@ -1215,9 +1103,7 @@
                     const waEl = document.getElementById('wa-template');
                     if (waEl) waEl.value = data.waTemplate;
                 }
-            } catch (e) {
-                console.warn('loadState failed:', e);
-            }
+            } catch (e) { console.warn('loadState failed:', e); }
         }
 
         function setTheme(theme) {
@@ -1354,23 +1240,21 @@
         let lastDeductAction = null;
         let lastDeletedHistory = null;
         let toastTimer = null;
-        let isPendingSectionExpanded = true; // 預設展開「待完成」分組
-        let isCompletedSectionExpanded = true; // 預設展開「已完成」分組
+        let isPendingSectionExpanded = true;
+        let isCompletedSectionExpanded = true;
         let activeRenewClientId = null;
 
         let chartRange = '5m';
         let statsYear = _todayYear;
         let isDemoMode = false;
         let isDemoRecordMode = new URLSearchParams(window.location.search).get('demo') === '1';
-        const baseYearMonthlyCounts = [28, 34, 30, 39, 36, 42, 35, 32, 38, 41, 44]; // 1-11月
+        const baseYearMonthlyCounts = [28, 34, 30, 39, 36, 42, 35, 32, 38, 41, 44];
 
         let selectedDateISO = TODAY_ISO;
         let calViewYear = _todayYear;
         let calViewMonth = _todayMonth;
 
-        // =========================================================
-        // Spotlight 新手導覽 (9 步互動式跨分頁)
-        // =========================================================
+        // Spotlight 新手導覽
         let spotlightStepIndex = 0;
         const SPOTLIGHT_STEPS = [
             { tab: 'today', selector: '#home-overview-group', padCard: false, title: '工作室概覽', desc: '一眼睇晒你嘅角色、今日預約同本月總堂數，數據會即時更新。' },
@@ -1442,7 +1326,6 @@
             if (step.padParent && target) target = target.parentElement || target;
             if (!target || !shell || !hole || !card) { endSpotlightTour(); return; }
 
-            // 先即時滾動到目標位置，避免 smooth scroll 未完成就量度 getBoundingClientRect() 導致走位
             if (step.scrollTopZero && scroller) {
                 scroller.scrollTop = 0;
             } else {
@@ -1492,12 +1375,7 @@
                     const navEl = shell.querySelector('nav');
                     const navTop = navEl ? navEl.getBoundingClientRect().top : shellRect.bottom;
                     const maxBottom = Math.min(nextRect.bottom, navTop - 10);
-                    r = {
-                        top: r.top,
-                        left: Math.min(r.left, nextRect.left),
-                        width: Math.max(r.width, nextRect.width),
-                        height: Math.max(120, maxBottom - r.top)
-                    };
+                    r = { top: r.top, left: Math.min(r.left, nextRect.left), width: Math.max(r.width, nextRect.width), height: Math.max(120, maxBottom - r.top) };
                 }
                 const borderLeft = shell.clientLeft || 0;
                 const borderTop = shell.clientTop || 0;
@@ -1508,9 +1386,7 @@
                 const top = Math.max(8, r.top - (shellRect.top + borderTop) - padY);
                 const left = Math.max(8, r.left - (shellRect.left + borderLeft) - padX);
                 const width = Math.min(innerW - 16, r.width + padX * 2);
-                const height = step.includeNext
-                    ? Math.min(r.height + padY * 2, innerH - 88 - top)
-                    : (r.height + padY * 2);
+                const height = step.includeNext ? Math.min(r.height + padY * 2, innerH - 88 - top) : (r.height + padY * 2);
 
                 animateSpotTo({ top, left, width, height });
 
@@ -1548,9 +1424,6 @@
             requestAnimationFrame(() => requestAnimationFrame(applyPosition));
         }
 
-        // =========================================================
-        // 刪除學員 & 編輯模式切換 & 重選導師角色
-        // =========================================================
         function toggleDetailEditMode() {
             const client = clients.find(c => c.id === activeDetailClientId);
             if (!client) return;
@@ -1647,9 +1520,7 @@
             openOnboarding(true);
         }
 
-        // =========================================================
         // 3 步 Onboarding 精靈
-        // =========================================================
         function openOnboarding(canCancel = false) {
             onboardingStep = 1;
             pendingRoleId = currentRoleId;
@@ -1764,8 +1635,7 @@
                 const serviceId = document.getElementById('ob-first-client-service')?.value || services[0]?.id;
                 const svc = getServiceById(serviceId);
                 clients = name ? [{
-                    id: 'c' + Date.now(),
-                    name, phone, serviceId: svc.id, course: svc.name,
+                    id: 'c' + Date.now(), name, phone, serviceId: svc.id, course: svc.name,
                     nextDate: TODAY_ISO, time: '19:00',
                     bookings: [{ id: 'b_' + Date.now(), date: TODAY_ISO, time: '19:00', done: false }],
                     total, remaining: total, expiry: '2027-03-31', todayBooked: true, todayDoneCount: 0,
@@ -1785,9 +1655,7 @@
             setTimeout(() => startSpotlightTour(), 350);
         }
 
-        // =========================================================
         // 核心工具函數與資料渲染
-        // =========================================================
         function getServiceById(serviceId) {
             return services.find(s => s.id === serviceId) || services[0] || { id: 's1', name: '自訂個別課程', colorId: 'charcoal', tags: ['基礎練習'] };
         }
@@ -1886,39 +1754,31 @@
             const day = String(d.getDate()).padStart(2, '0');
             return `${y}-${m}-${day}`;
         }
-        function renderWeekCalendar() {
-            const strip = document.getElementById('week-calendar-strip');
-            if (!strip) return;
-            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
-            if (!selectedDateISO || typeof selectedDateISO !== 'string' || !selectedDateISO.includes('-')) {
-                selectedDateISO = TODAY_ISO;
-            }
-            const [sy, sm, sd] = selectedDateISO.split('-').map(Number);
-            const selectedDate = new Date(sy || _todayYear, (sm || (_todayMonth + 1)) - 1, sd || _todayDay);
-            const start = new Date(selectedDate);
-            start.setDate(start.getDate() - 2);
-            const items = [];
-            for (let i = 0; i < 6; i++) {
-                const d = new Date(start);
-                d.setDate(start.getDate() + i);
-                const iso = formatISODate(d);
-                const active = iso === selectedDateISO;
-                const isToday = iso === TODAY_ISO;
-                const hasBooking = Array.isArray(clients) && clients.some(c => ensureClientBookings(c).some(b => b.date === iso));
-                const dayLabel = isToday ? '今日' : `週${weekdays[d.getDay()]}`;
-                items.push(`
-                <button type="button" onclick="selectCalendarDate('${iso}')" class="flex-1 min-w-[44px] h-[62px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-all ${active ? 'bg-ink text-white shadow-sm' : 'bg-white border border-gray-200/80 text-ink hover:bg-gray-50'}">
-                    <span class="text-[10px] font-medium ${active ? 'text-white/80' : 'text-gray-400'}">${dayLabel}</span>
-                    <span class="text-sm font-bold tabular-nums">${d.getDate()}</span>
-                    <span class="w-1.5 h-1.5 rounded-full ${hasBooking ? (active ? 'bg-emerald-400' : 'bg-ink') : 'bg-transparent'}"></span>
-                </button>`);
-            }
-            strip.innerHTML = items.join('');
-        }
+
+        // 零跳動日曆列：固定以 TODAY_ISO 為中心建立 61 日，切換日期只改樣式＋平滑置中
         function selectCalendarDate(iso) {
             selectedDateISO = iso;
-            renderTodayView();
-            slideCalendarStripToDate(iso);
+            updateWeekCalendarSelection();
+            renderTodayView(true);
+            slideCalendarStripToDate(iso, 320);
+        }
+        function updateWeekCalendarSelection() {
+            const strip = document.getElementById('week-calendar-strip');
+            if (!strip) return;
+            strip.querySelectorAll('button[data-date]').forEach(btn => {
+                const iso = btn.dataset.date;
+                const active = iso === selectedDateISO;
+                const hasBooking = Array.isArray(clients) && clients.some(c => ensureClientBookings(c).some(b => b.date === iso));
+                btn.className = `flex-1 min-w-[48px] h-[62px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-all duration-200 ${active ? 'bg-ink text-white shadow-sm' : 'bg-white border border-gray-200/80 text-ink hover:bg-gray-50'}`;
+                const dayLabelEl = btn.querySelector('.cal-day-label');
+                if (dayLabelEl) {
+                    dayLabelEl.className = `cal-day-label text-[10px] font-medium transition-colors duration-200 ${active ? 'text-white/80' : 'text-gray-400'}`;
+                }
+                const dotEl = btn.querySelector('.cal-dot');
+                if (dotEl) {
+                    dotEl.className = `cal-dot w-1.5 h-1.5 rounded-full transition-colors duration-200 ${hasBooking ? (active ? 'bg-emerald-400' : 'bg-ink') : 'bg-transparent'}`;
+                }
+            });
         }
         function showDemoTapRipple(el) {
             if (!el) return;
@@ -1973,17 +1833,18 @@
             const delta = targetRect.left - stripRect.left - (stripRect.width / 2 - targetRect.width / 2);
             const startScroll = strip.scrollLeft;
             const endScroll = startScroll + delta;
+            if (duration <= 0) {
+                strip.scrollLeft = endScroll;
+                return Promise.resolve(true);
+            }
             const startTime = performance.now();
             const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
             return new Promise((resolve) => {
                 function step(now) {
                     const p = Math.min((now - startTime) / duration, 1);
                     strip.scrollLeft = startScroll + (endScroll - startScroll) * easeOutQuint(p);
-                    if (p < 1) {
-                        requestAnimationFrame(step);
-                    } else {
-                        resolve(true);
-                    }
+                    if (p < 1) requestAnimationFrame(step);
+                    else resolve(true);
                 }
                 requestAnimationFrame(step);
             });
@@ -2032,17 +1893,18 @@
                 }
             }, true);
         }
-        function renderWeekCalendar() {
+        function renderWeekCalendar(forceRebuild = false) {
             const strip = document.getElementById('week-calendar-strip');
             if (!strip) return;
             initCalendarStripDrag();
-            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
-            if (!selectedDateISO || typeof selectedDateISO !== 'string' || !selectedDateISO.includes('-')) {
-                selectedDateISO = TODAY_ISO;
+            if (!forceRebuild && strip.dataset.built === '1') {
+                updateWeekCalendarSelection();
+                return;
             }
-            const [sy, sm, sd] = selectedDateISO.split('-').map(Number);
+            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+            const [sy, sm, sd] = TODAY_ISO.split('-').map(Number);
             const anchorDate = new Date(sy || _todayYear, (sm || (_todayMonth + 1)) - 1, sd || _todayDay);
-            const spanDays = 30; // 前後各 30 日（共 61 日），減少「去到盡頭」感覺
+            const spanDays = 30;
             const start = new Date(anchorDate);
             start.setDate(anchorDate.getDate() - spanDays);
             const items = [];
@@ -2055,37 +1917,24 @@
                 const hasBooking = Array.isArray(clients) && clients.some(c => ensureClientBookings(c).some(b => b.date === iso));
                 const dayLabel = isToday ? '今日' : `週${weekdays[d.getDay()]}`;
                 items.push(`
-                <button type="button" data-date="${iso}" onclick="if (this.closest('#week-calendar-strip')?.dataset.suppressClick) return; showDemoTapRipple(this); selectCalendarDate('${iso}');" class="flex-1 min-w-[48px] h-[62px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-all ${active ? 'bg-ink text-white shadow-sm' : 'bg-white border border-gray-200/80 text-ink hover:bg-gray-50'}">
-                    <span class="text-[10px] font-medium ${active ? 'text-white/80' : 'text-gray-400'}">${dayLabel}</span>
+                <button type="button" data-date="${iso}" onclick="if (this.closest('#week-calendar-strip')?.dataset.suppressClick) return; showDemoTapRipple(this); selectCalendarDate('${iso}');" class="flex-1 min-w-[48px] h-[62px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-all duration-200 ${active ? 'bg-ink text-white shadow-sm' : 'bg-white border border-gray-200/80 text-ink hover:bg-gray-50'}">
+                    <span class="cal-day-label text-[10px] font-medium transition-colors duration-200 ${active ? 'text-white/80' : 'text-gray-400'}">${dayLabel}</span>
                     <span class="text-sm font-bold tabular-nums">${d.getDate()}</span>
-                    <span class="w-1.5 h-1.5 rounded-full ${hasBooking ? (active ? 'bg-emerald-400' : 'bg-ink') : 'bg-transparent'}"></span>
+                    <span class="cal-dot w-1.5 h-1.5 rounded-full transition-colors duration-200 ${hasBooking ? (active ? 'bg-emerald-400' : 'bg-ink') : 'bg-transparent'}"></span>
                 </button>`);
             }
             strip.innerHTML = items.join('');
-            requestAnimationFrame(() => slideCalendarStripToDate(selectedDateISO, 200));
+            strip.dataset.built = '1';
+            requestAnimationFrame(() => slideCalendarStripToDate(selectedDateISO, 0));
         }
-        window.CoachPassDemo = {
-            slideToDate: (iso) => {
-                const el = document.querySelector(`#week-calendar-strip [data-date="${iso}"]`);
-                showDemoTapRipple(el);
-                selectCalendarDate(iso);
-                return slideCalendarStripToDate(iso, 420);
-            },
-            async runDemoSequence() {
-                switchTab('today');
-                await new Promise(r => setTimeout(r, 500));
-                await this.slideToDate('2027-01-02');
-                await new Promise(r => setTimeout(r, 1100));
-                await this.slideToDate(TODAY_ISO);
-            }
-        };
+
         function togglePendingSection() {
             isPendingSectionExpanded = !isPendingSectionExpanded;
-            renderTodayView();
+            renderTodayView(true);
         }
         function toggleCompletedSection() {
             isCompletedSectionExpanded = !isCompletedSectionExpanded;
-            renderTodayView();
+            renderTodayView(true);
         }
         function getBookingDoneCount(b) {
             if (!b) return 0;
@@ -2113,8 +1962,8 @@
                     <button type="button" onclick="deductLesson('${c.id}', '${b.id}')" class="shrink-0 w-12 h-12 rounded-full bg-ink hover:bg-gray-800 text-white text-sm font-bold flex items-center justify-center shadow-sm active:scale-95 transition-all">-1</button>
                 </div>`;
         }
-        function renderTodayView() {
-            renderWeekCalendar();
+        function renderTodayView(skipCalendarRebuild = false) {
+            renderWeekCalendar(!skipCalendarRebuild);
             const listEl = document.getElementById('today-list');
             const demoBanner = document.getElementById('demo-mode-banner');
             if (demoBanner) demoBanner.classList.toggle('hidden', !isDemoMode || isDemoRecordMode);
@@ -2160,15 +2009,12 @@
                         <p class="text-sm font-bold text-ink">此日期暫無預約</p>
                         <p class="text-xs text-gray-400">點選下方按鈕即可為當日安排預約</p>
                     </div>
-                    <button type="button" onclick="openAddClientModal()" class="mt-1 px-4 py-2 rounded-full bg-ink hover:bg-gray-800 active:scale-95 text-white text-xs font-semibold shadow-sm transition-all">
-                        + 安排預約
-                    </button>
+                    <button type="button" onclick="openAddClientModal()" class="mt-1 px-4 py-2 rounded-full bg-ink hover:bg-gray-800 active:scale-95 text-white text-xs font-semibold shadow-sm transition-all">+ 安排預約</button>
                 </div>`;
                 return;
             }
 
             let html = '';
-
             if (pendingBooked.length > 0) {
                 const pendingChevron = isPendingSectionExpanded ? 'rotate-0' : '-rotate-90';
                 html += `
@@ -2178,16 +2024,13 @@
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                             待完成（${pendingBooked.length}）
                         </span>
-                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 ${pendingChevron}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                        </svg>
+                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 ${pendingChevron}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                     </button>
                     <div class="${isPendingSectionExpanded ? 'space-y-3' : 'hidden'}">
                         ${pendingBooked.map(({ client: c, booking: b }) => renderBookingCardHTML(c, b, 0)).join('')}
                     </div>
                 </div>`;
             }
-
             if (doneBooked.length > 0) {
                 const chevron = isCompletedSectionExpanded ? 'rotate-0' : '-rotate-90';
                 html += `
@@ -2197,16 +2040,13 @@
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             已完成（${doneBooked.length}）
                         </span>
-                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 ${chevron}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                        </svg>
+                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 ${chevron}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                     </button>
                     <div class="${isCompletedSectionExpanded ? 'space-y-3' : 'hidden'}">
                         ${doneBooked.map(({ client: c, booking: b }) => renderBookingCardHTML(c, b, getBookingDoneCount(b))).join('')}
                     </div>
                 </div>`;
             }
-
             listEl.innerHTML = html;
         }
         function clearDemoData() {
@@ -2254,15 +2094,9 @@
                 return true;
             });
             if (filtered.length === 0) {
-                if (clients.length === 0) {
-                    listEl.innerHTML = `
-                    <div class="bg-white rounded-2xl p-8 text-center border border-gray-100 shadow-card space-y-2">
-                        <p class="text-sm font-bold text-ink">暫無學員資料</p>
-                        <p class="text-xs text-gray-400">點擊右上角「+」新增第一位學員</p>
-                    </div>`;
-                } else {
-                    listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center border border-gray-100 shadow-card"><p class="text-xs text-gray-400">找不到符合條件的學員</p></div>`;
-                }
+                listEl.innerHTML = clients.length === 0
+                    ? `<div class="bg-white rounded-2xl p-8 text-center border border-gray-100 shadow-card space-y-2"><p class="text-sm font-bold text-ink">暫無學員資料</p><p class="text-xs text-gray-400">點擊右上角「+」新增第一位學員</p></div>`
+                    : `<div class="bg-white rounded-2xl p-6 text-center border border-gray-100 shadow-card"><p class="text-xs text-gray-400">找不到符合條件的學員</p></div>`;
                 return;
             }
             listEl.innerHTML = filtered.map(c => {
@@ -2301,9 +2135,8 @@
                 openRenewModal(client.id);
                 return;
             }
-            let targetBooking = null;
             if (bookingId) {
-                targetBooking = ensureClientBookings(client).find(b => b.id === bookingId);
+                const targetBooking = ensureClientBookings(client).find(b => b.id === bookingId);
                 if (targetBooking) {
                     const nextCount = getBookingDoneCount(targetBooking) + 1;
                     targetBooking.doneCount = nextCount;
@@ -2322,7 +2155,7 @@
             client.history.unshift(entry);
             lastDeductAction = { clientId: client.id, bookingId, historyRef: entry };
             saveState();
-            renderTodayView();
+            renderTodayView(true);
             renderClientsList();
             renderMonthlyChart();
             openDeductSheet(client);
@@ -2346,28 +2179,37 @@
             }
             lastDeductAction = null;
             saveState();
-            renderTodayView();
+            renderTodayView(true);
             renderClientsList();
             renderMonthlyChart();
             showToast('已復原扣堂 (+1)', '↩');
         }
+        // 更順滑的扣堂 WhatsApp 面板進出動畫
         function openDeductSheet(client) {
             const modal = document.getElementById('deduct-sheet');
             if (!modal) return;
+            const backdrop = modal.querySelector('.bottom-sheet-backdrop');
+            const panel = modal.querySelector('.bottom-sheet-panel');
             document.getElementById('sheet-subtitle').textContent = `${client.name} · 剩餘 ${client.remaining} / ${client.total} 堂`;
             renderDeductSheetContent(client);
             modal.classList.remove('hidden');
+            backdrop.classList.add('opacity-0');
+            panel.classList.add('translate-y-full', 'opacity-0', 'scale-[0.96]');
             requestAnimationFrame(() => {
-                modal.querySelector('.bottom-sheet-backdrop').classList.remove('opacity-0');
-                modal.querySelector('.bottom-sheet-panel').classList.remove('translate-y-full');
+                requestAnimationFrame(() => {
+                    backdrop.classList.remove('opacity-0');
+                    panel.classList.remove('translate-y-full', 'opacity-0', 'scale-[0.96]');
+                });
             });
         }
         function closeDeductSheet() {
             const modal = document.getElementById('deduct-sheet');
             if (!modal) return;
-            modal.querySelector('.bottom-sheet-backdrop').classList.add('opacity-0');
-            modal.querySelector('.bottom-sheet-panel').classList.add('translate-y-full');
-            setTimeout(() => modal.classList.add('hidden'), 260);
+            const backdrop = modal.querySelector('.bottom-sheet-backdrop');
+            const panel = modal.querySelector('.bottom-sheet-panel');
+            backdrop.classList.add('opacity-0');
+            panel.classList.add('translate-y-full', 'opacity-0', 'scale-[0.96]');
+            setTimeout(() => modal.classList.add('hidden'), 320);
         }
         function renderDeductSheetContent(client) {
             const switcher = document.getElementById('sheet-service-switcher');
@@ -2635,7 +2477,6 @@
                 const idx = client.history.findIndex(h => h.type === 'lesson' && (h.date || '').includes('今日'));
                 if (idx >= 0) client.history.splice(idx, 1);
             }
-            // 同步扣減該學員預約嘅 doneCount（優先處理最近扣堂嗰筆，再退回今日任何已完成預約）
             const bookings = ensureClientBookings(client);
             let targetBooking = null;
             if (lastDeductAction && lastDeductAction.clientId === client.id && lastDeductAction.bookingId) {
@@ -2650,11 +2491,9 @@
                 targetBooking.doneCount = nextCount;
                 targetBooking.done = nextCount > 0;
             }
-            if (lastDeductAction && lastDeductAction.clientId === client.id) {
-                lastDeductAction = null;
-            }
+            if (lastDeductAction && lastDeductAction.clientId === client.id) lastDeductAction = null;
             saveState();
-            renderTodayView();
+            renderTodayView(true);
             renderClientsList();
             renderMonthlyChart();
             openClientDetail(client.id);
@@ -2668,18 +2507,12 @@
             const client = clients.find(c => c.id === clientId);
             if (!client) return;
             activeRenewClientId = client.id;
-            const subEl = document.getElementById('renew-subtitle');
-            if (subEl) subEl.textContent = `${client.name} · 現餘 ${client.remaining} / ${client.total} 堂`;
-            const countEl = document.getElementById('renew-count-input');
-            if (countEl) countEl.value = 10;
-            const dateEl = document.getElementById('renew-date-input');
-            if (dateEl) dateEl.value = TODAY_ISO;
-            // 預設新到期日為 3 個月後
+            document.getElementById('renew-subtitle').textContent = `${client.name} · 現餘 ${client.remaining} / ${client.total} 堂`;
+            document.getElementById('renew-count-input').value = 10;
+            document.getElementById('renew-date-input').value = TODAY_ISO;
             const expDate = new Date(_todayYear, _todayMonth + 3, _todayDay);
-            const expEl = document.getElementById('renew-expiry-input');
-            if (expEl) expEl.value = formatISODate(expDate);
+            document.getElementById('renew-expiry-input').value = formatISODate(expDate);
             const modal = document.getElementById('renew-modal');
-            if (!modal) return;
             modal.classList.remove('hidden');
             requestAnimationFrame(() => {
                 modal.querySelector('.bottom-sheet-backdrop').classList.remove('opacity-0');
@@ -2688,7 +2521,6 @@
         }
         function closeRenewModal() {
             const modal = document.getElementById('renew-modal');
-            if (!modal) return;
             modal.querySelector('.bottom-sheet-backdrop').classList.add('opacity-0');
             modal.querySelector('.bottom-sheet-panel').classList.add('translate-y-full');
             setTimeout(() => modal.classList.add('hidden'), 260);
@@ -2700,25 +2532,17 @@
             const buyDateISO = document.getElementById('renew-date-input')?.value || TODAY_ISO;
             const newExpiry = document.getElementById('renew-expiry-input')?.value || client.expiry || '2027-03-31';
             const [, bm, bd] = buyDateISO.split('-').map(Number);
-            const dateLabel = buyDateISO === TODAY_ISO
-                ? `今日 ${_todayMonth + 1}月${_todayDay}日`
-                : `${bm}月${bd}日`;
+            const dateLabel = buyDateISO === TODAY_ISO ? `今日 ${_todayMonth + 1}月${_todayDay}日` : `${bm}月${bd}日`;
             client.remaining += addCount;
             client.total += addCount;
             client.expiry = newExpiry;
             if (!Array.isArray(client.history)) client.history = [];
-            client.history.unshift({
-                date: dateLabel,
-                note: `續堂／購買 ${addCount} 堂套票（有效期至 ${newExpiry}）`,
-                type: 'purchase'
-            });
+            client.history.unshift({ date: dateLabel, note: `續堂／購買 ${addCount} 堂套票（有效期至 ${newExpiry}）`, type: 'purchase' });
             saveState();
             closeRenewModal();
-            renderTodayView();
+            renderTodayView(true);
             renderClientsList();
-            if (activeDetailClientId === client.id) {
-                openClientDetail(client.id);
-            }
+            if (activeDetailClientId === client.id) openClientDetail(client.id);
             showToast(`已為 ${client.name} 續堂 +${addCount} 堂`, '✓');
         }
         function copyClientLink() {
@@ -2764,21 +2588,16 @@
         function deleteService(idx) {
             if (services.length <= 1) return;
             const svc = services[idx];
-            openGenericDeleteModal(
-                `刪除課程「${svc.name}」？`,
-                '刪除後不影響舊紀錄，但新學員無法選取。',
-                () => {
-                    services.splice(idx, 1);
-                    saveState();
-                    renderServicesList();
-                    syncServiceSelect();
-                    showToast(`已刪除課程「${svc.name}」`, '🗑️');
-                }
-            );
+            openGenericDeleteModal(`刪除課程「${svc.name}」？`, '刪除後不影響舊紀錄，但新學員無法選取。', () => {
+                services.splice(idx, 1);
+                saveState();
+                renderServicesList();
+                syncServiceSelect();
+                showToast(`已刪除課程「${svc.name}」`, '🗑️');
+            });
         }
         function openAddServiceModal() {
             const modal = document.getElementById('add-service-modal');
-            if (!modal) return;
             modal.classList.remove('hidden');
             requestAnimationFrame(() => {
                 modal.querySelector('.bottom-sheet-backdrop').classList.remove('opacity-0');
@@ -2787,7 +2606,6 @@
         }
         function closeAddServiceModal() {
             const modal = document.getElementById('add-service-modal');
-            if (!modal) return;
             modal.querySelector('.bottom-sheet-backdrop').classList.add('opacity-0');
             modal.querySelector('.bottom-sheet-panel').classList.add('translate-y-full');
             setTimeout(() => modal.classList.add('hidden'), 260);
@@ -2835,17 +2653,13 @@
         function deleteMemberTier(idx) {
             if (memberTiers.length <= 1) return;
             const tier = memberTiers[idx];
-            openGenericDeleteModal(
-                `刪除等級「${tier.label.split('（')[0]}」？`,
-                '刪除後不影響舊紀錄，但新學員無法選取。',
-                () => {
-                    memberTiers.splice(idx, 1);
-                    saveState();
-                    renderTiersList();
-                    syncMemberTierSelects();
-                    showToast(`已刪除會員等級`, '🗑️');
-                }
-            );
+            openGenericDeleteModal(`刪除等級「${tier.label.split('（')[0]}」？`, '刪除後不影響舊紀錄，但新學員無法選取。', () => {
+                memberTiers.splice(idx, 1);
+                saveState();
+                renderTiersList();
+                syncMemberTierSelects();
+                showToast(`已刪除會員等級`, '🗑️');
+            });
         }
 
         let genericDeleteCallback = null;
@@ -2869,12 +2683,8 @@
         }
         function setChartRange(range) {
             chartRange = range;
-            document.getElementById('range-btn-5m').className = range === '5m'
-                ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-ink shadow-sm transition-all'
-                : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-500 transition-all';
-            document.getElementById('range-btn-1y').className = range === '1y'
-                ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-ink shadow-sm transition-all'
-                : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-500 transition-all';
+            document.getElementById('range-btn-5m').className = range === '5m' ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-ink shadow-sm transition-all' : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-500 transition-all';
+            document.getElementById('range-btn-1y').className = range === '1y' ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-ink shadow-sm transition-all' : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-500 transition-all';
             renderMonthlyChart();
         }
         function shiftStatsYear(delta) {
@@ -2945,9 +2755,7 @@
             addModalMode = mode;
             document.getElementById('add-existing-fields').classList.toggle('hidden', mode !== 'existing');
             document.getElementById('add-new-fields').classList.toggle('hidden', mode !== 'new');
-            document.getElementById('add-mode-existing-btn').className = mode === 'existing'
-                ? 'py-1.5 rounded-xl text-xs font-semibold bg-white text-ink shadow-sm transition-all'
-                : `py-1.5 rounded-xl text-xs font-semibold text-gray-500 transition-all ${clients.length === 0 ? 'opacity-40 cursor-not-allowed' : ''}`;
+            document.getElementById('add-mode-existing-btn').className = mode === 'existing' ? 'py-1.5 rounded-xl text-xs font-semibold bg-white text-ink shadow-sm transition-all' : `py-1.5 rounded-xl text-xs font-semibold text-gray-500 transition-all ${clients.length === 0 ? 'opacity-40 cursor-not-allowed' : ''}`;
             document.getElementById('add-mode-new-btn').className = mode === 'new' ? 'py-1.5 rounded-xl text-xs font-semibold bg-white text-ink shadow-sm transition-all' : 'py-1.5 rounded-xl text-xs font-semibold text-gray-500 transition-all';
             document.getElementById('add-modal-submit-btn').textContent = mode === 'existing' ? '確認安排預約' : '確認新增學員';
         }
@@ -2968,7 +2776,7 @@
                 ensureClientBookings(c).push({ id: 'b_' + Date.now(), date, time, done: false });
                 saveState();
                 closeAddClientModal();
-                renderTodayView();
+                renderTodayView(true);
                 showToast(`已為 ${c.name} 安排預約`, '✓');
                 return;
             }
@@ -2997,7 +2805,7 @@
             nameEl.value = '';
             saveState();
             closeAddClientModal();
-            renderTodayView();
+            renderTodayView(true);
             renderClientsList();
             showToast(`已新增學員「${name}」`, '✓');
         }
@@ -3057,7 +2865,7 @@
             }
             saveState();
             closeTimePicker();
-            renderTodayView();
+            renderTodayView(true);
             if (activeDetailClientId === client.id) renderDetailBookings(client);
             showToast('已儲存預約時間', '✓');
         }
@@ -3097,9 +2905,7 @@
                 a.download = `coachpass-backup-${TODAY_ISO}.json`;
                 a.click();
                 showToast('已匯出備份檔 (.json)', '✓');
-            } catch (e) {
-                showToast('匯出失敗，請重試', '⚠️');
-            }
+            } catch (e) { showToast('匯出失敗，請重試', '⚠️'); }
         }
         function importBackupJSON(event) {
             const file = event.target?.files?.[0];
@@ -3120,9 +2926,7 @@
                     syncServiceSelect();
                     syncMemberTierSelects();
                     showToast('已成功匯入並還原備份', '✓');
-                } catch (err) {
-                    showToast('備份檔案格式不正確', '⚠️');
-                }
+                } catch (err) { showToast('備份檔案格式不正確', '⚠️'); }
                 event.target.value = '';
             };
             reader.readAsText(file);
@@ -3157,7 +2961,8 @@
             calViewYear = y;
             calViewMonth = m - 1;
             renderFullCalendar();
-            renderTodayView();
+            renderTodayView(true);
+            slideCalendarStripToDate(TODAY_ISO, 320);
         }
         function renderFullCalendar() {
             document.getElementById('fc-month-title').textContent = `${calViewYear}年 ${calViewMonth + 1}月`;
@@ -3174,13 +2979,8 @@
             }
             if (grid) grid.innerHTML = html;
         }
-        let isInitialized = false;
         function initApp() {
-            try {
-                loadState();
-            } catch (e) {
-                console.warn('loadState skipped:', e);
-            }
+            try { loadState(); } catch (e) { console.warn('loadState skipped:', e); }
             try {
                 setTheme(currentTheme);
                 updateProfileDisplay();
@@ -3196,14 +2996,9 @@
                 syncMemberTierSelects();
                 initBottomSheetSwipe();
                 initGlobalTapRipple();
-                if (!hasCompletedOnboarding) {
-                    openOnboarding(false);
-                }
-            } catch (err) {
-                console.error('CoachPass init error:', err);
-            }
+                if (!hasCompletedOnboarding) openOnboarding(false);
+            } catch (err) { console.error('CoachPass init error:', err); }
         }
-
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', initApp, { once: true });
         } else {
@@ -3211,9 +3006,6 @@
         }
         window.onload = initApp;
 
-        // =========================================================
-        // iPhone 式 Bottom Sheet 灰色橫線 (Grabber) 與下拉關閉手勢
-        // =========================================================
         function initBottomSheetSwipe() {
             const sheets = [
                 { id: 'deduct-sheet', close: closeDeductSheet },
@@ -3234,30 +3026,11 @@
                     grabber.className = 'sheet-grabber w-9 h-1 bg-gray-300 rounded-full mx-auto mt-2.5 mb-1 shrink-0 cursor-grab';
                     panel.insertBefore(grabber, panel.firstChild);
                 }
-                let startY = 0;
-                let dragging = false;
-                const handleStart = (y) => {
-                    startY = y;
-                    dragging = true;
-                    panel.style.transition = 'none';
-                };
-                const handleMove = (y) => {
-                    if (!dragging) return;
-                    const dy = y - startY;
-                    if (dy > 0) panel.style.transform = `translateY(${dy}px)`;
-                };
-                const handleEnd = (y) => {
-                    if (!dragging) return;
-                    dragging = false;
-                    panel.style.transition = '';
-                    panel.style.transform = '';
-                    if (y - startY > 75) close();
-                };
-                panel.addEventListener('touchstart', (e) => {
-                    const tag = e.target.tagName;
-                    if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(tag)) return;
-                    handleStart(e.touches[0].clientY);
-                }, { passive: true });
+                let startY = 0, dragging = false;
+                const handleStart = (y) => { startY = y; dragging = true; panel.style.transition = 'none'; };
+                const handleMove = (y) => { if (!dragging) return; const dy = y - startY; if (dy > 0) panel.style.transform = `translateY(${dy}px)`; };
+                const handleEnd = (y) => { if (!dragging) return; dragging = false; panel.style.transition = ''; panel.style.transform = ''; if (y - startY > 75) close(); };
+                panel.addEventListener('touchstart', (e) => { if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(e.target.tagName)) return; handleStart(e.touches[0].clientY); }, { passive: true });
                 panel.addEventListener('touchmove', (e) => handleMove(e.touches[0].clientY), { passive: true });
                 panel.addEventListener('touchend', (e) => handleEnd(e.changedTouches[0].clientY));
                 const grabberEl = panel.querySelector('.sheet-grabber');
@@ -3265,11 +3038,7 @@
                     grabberEl.addEventListener('mousedown', (e) => {
                         handleStart(e.clientY);
                         const onMove = (ev) => handleMove(ev.clientY);
-                        const onUp = (ev) => {
-                            handleEnd(ev.clientY);
-                            window.removeEventListener('mousemove', onMove);
-                            window.removeEventListener('mouseup', onUp);
-                        };
+                        const onUp = (ev) => { handleEnd(ev.clientY); window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
                         window.addEventListener('mousemove', onMove);
                         window.addEventListener('mouseup', onUp);
                     });
