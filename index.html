@@ -140,8 +140,9 @@
             background-color: rgba(48, 209, 88, 0.14) !important;
         }
         #app-shell.theme-dark .border-emerald-200\/70,
-        #app-shell.theme-dark .border-emerald-200 {
-            border-color: rgba(48, 209, 88, 0.28) !important;
+        #app-shell.theme-dark .border-emerald-200,
+        #app-shell.theme-dark .border-emerald-300 {
+            border-color: rgba(48, 209, 88, 0.35) !important;
         }
         #app-shell.theme-dark .text-emerald-800,
         #app-shell.theme-dark .text-emerald-700,
@@ -764,6 +765,11 @@
                         <button type="button" onclick="openClientWhatsApp()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-full transition-colors">WhatsApp</button>
                     </div>
 
+                    <!-- 續堂／購買套票入口 -->
+                    <button type="button" onclick="openRenewModal(activeDetailClientId)" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/70 text-xs font-bold py-3 rounded-2xl transition-colors flex items-center justify-center gap-1.5">
+                        <span>+ 續堂／購買新套票</span>
+                    </button>
+
                     <!-- 即將預約列表 -->
                     <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
                         <div class="flex items-center justify-between gap-2">
@@ -1050,6 +1056,49 @@
         </div>
 
         <!-- ========================================================= -->
+        <!-- 10.5 續堂／購買套票 Bottom Sheet (z-50)                    -->
+        <!-- ========================================================= -->
+        <div id="renew-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
+            <div onclick="closeRenewModal()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
+            <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] p-6 space-y-4 shadow-2xl">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-ink">續堂／購買套票</h3>
+                        <p id="renew-subtitle" class="text-xs text-gray-500 mt-0.5"></p>
+                    </div>
+                    <button type="button" onclick="closeRenewModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center hover:bg-gray-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="space-y-3">
+                    <div class="space-y-1.5">
+                        <label class="text-[11px] font-semibold text-gray-500">加購堂數</label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="setRenewCount(5)" class="flex-1 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-ink transition-colors">+5 堂</button>
+                            <button type="button" onclick="setRenewCount(10)" class="flex-1 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-ink transition-colors">+10 堂</button>
+                            <button type="button" onclick="setRenewCount(20)" class="flex-1 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-ink transition-colors">+20 堂</button>
+                        </div>
+                        <input id="renew-count-input" type="number" min="1" value="10" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-ink tabular-nums focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1 min-w-0">
+                            <label class="text-[11px] font-semibold text-gray-500">購買日期</label>
+                            <input id="renew-date-input" type="date" class="w-full min-w-0 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-ink focus:outline-none">
+                        </div>
+                        <div class="space-y-1 min-w-0">
+                            <label class="text-[11px] font-semibold text-gray-500">新套票有效期</label>
+                            <input id="renew-expiry-input" type="date" class="w-full min-w-0 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-ink focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeRenewModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold py-3 rounded-2xl transition-colors">取消</button>
+                    <button type="button" onclick="confirmRenewPackage()" class="flex-1 bg-ink hover:bg-gray-800 text-white text-xs font-semibold py-3 rounded-2xl transition-colors">確認續堂</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
         <!-- 11. Spotlight 新手導覽遮罩 (z-[60])                        -->
         <!-- ========================================================= -->
         <div id="spotlight-overlay" class="hidden opacity-0 transition-opacity duration-300 absolute inset-0 z-[60] pointer-events-auto">
@@ -1272,6 +1321,9 @@
         let lastDeductAction = null;
         let lastDeletedHistory = null;
         let toastTimer = null;
+        let isPendingSectionExpanded = true; // 預設展開「待完成」分組
+        let isCompletedSectionExpanded = true; // 預設展開「已完成」分組
+        let activeRenewClientId = null;
 
         let chartRange = '5m';
         let statsYear = _todayYear;
@@ -1833,6 +1885,40 @@
             selectedDateISO = iso;
             renderTodayView();
         }
+        function togglePendingSection() {
+            isPendingSectionExpanded = !isPendingSectionExpanded;
+            renderTodayView();
+        }
+        function toggleCompletedSection() {
+            isCompletedSectionExpanded = !isCompletedSectionExpanded;
+            renderTodayView();
+        }
+        function getBookingDoneCount(b) {
+            if (!b) return 0;
+            if (typeof b.doneCount === 'number') return b.doneCount;
+            return b.done ? 1 : 0;
+        }
+        function renderBookingCardHTML(c, b, doneCount) {
+            const svc = getServiceById(c.serviceId);
+            const isDone = doneCount > 0;
+            const cardBorder = isDone ? 'border-emerald-300 ring-1 ring-emerald-200/70' : 'border-gray-100';
+            const doneBadge = isDone
+                ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.5 rounded-full shrink-0">✓ 今日已扣 ${doneCount} 堂</span>`
+                : '';
+            return `
+                <div class="bg-white rounded-2xl p-4 shadow-card border ${cardBorder} flex items-center justify-between gap-3 transition-all">
+                    <button type="button" onclick="openClientDetail('${c.id}')" class="flex-1 min-w-0 text-left">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-sm font-bold text-ink truncate">${c.name}</span>
+                            <span class="text-[11px] font-semibold text-gray-500 tabular-nums shrink-0">剩 ${c.remaining}/${c.total} 堂</span>
+                            ${doneBadge}
+                        </div>
+                        <p class="text-[11px] text-gray-400 mt-0.5 truncate">${svc.name}</p>
+                    </button>
+                    <button type="button" onclick="openTimePicker('${c.id}', '${b.id}')" class="px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-ink tabular-nums shrink-0">${b.time || '19:00'}</button>
+                    <button type="button" onclick="deductLesson('${c.id}', '${b.id}')" class="shrink-0 w-12 h-12 rounded-full bg-ink hover:bg-gray-800 text-white text-sm font-bold flex items-center justify-center shadow-sm active:scale-95 transition-all">-1</button>
+                </div>`;
+        }
         function renderTodayView() {
             renderWeekCalendar();
             const listEl = document.getElementById('today-list');
@@ -1847,14 +1933,15 @@
             });
             booked.sort((a, b) => (a.booking.time || '').localeCompare(b.booking.time || ''));
 
+            const pendingBooked = booked.filter(item => getBookingDoneCount(item.booking) === 0);
+            const doneBooked = booked.filter(item => getBookingDoneCount(item.booking) > 0);
             const todayCountEl = document.getElementById('stat-today-count');
             const todayDoneEl = document.getElementById('stat-today-done');
             const monthCountEl = document.getElementById('stat-month-count');
             const homeTrendEl = document.getElementById('stat-home-trend');
-            const doneTotal = clients.reduce((s, c) => s + (c.todayDoneCount || 0), 0);
-            if (todayCountEl) todayCountEl.textContent = booked.length;
-            if (todayDoneEl) todayDoneEl.textContent = `已完成 ${doneTotal} 堂`;
             const monthTotal = getCurrentMonthTotal();
+            if (todayCountEl) todayCountEl.textContent = booked.length;
+            if (todayDoneEl) todayDoneEl.textContent = `已完成 ${doneBooked.length} 堂`;
             if (monthCountEl) monthCountEl.textContent = monthTotal;
             if (homeTrendEl) homeTrendEl.textContent = isDemoMode ? `↗ 較上月 +${(((monthTotal - 44) / 44) * 100).toFixed(1)}%` : '本月累計';
 
@@ -1886,21 +1973,48 @@
                 </div>`;
                 return;
             }
-            listEl.innerHTML = booked.map(({ client: c, booking: b }) => {
-                const svc = getServiceById(c.serviceId);
-                return `
-                <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 flex items-center justify-between gap-3">
-                    <button type="button" onclick="openClientDetail('${c.id}')" class="flex-1 min-w-0 text-left">
-                        <div class="flex items-center gap-2">
-                            <span class="text-sm font-bold text-ink truncate">${c.name}</span>
-                            <span class="text-[11px] font-semibold text-gray-500 tabular-nums shrink-0">剩 ${c.remaining}/${c.total} 堂</span>
-                        </div>
-                        <p class="text-[11px] text-gray-400 mt-0.5 truncate">${svc.name}</p>
+
+            let html = '';
+
+            if (pendingBooked.length > 0) {
+                const pendingChevron = isPendingSectionExpanded ? 'rotate-0' : '-rotate-90';
+                html += `
+                <div class="space-y-2.5">
+                    <button type="button" onclick="togglePendingSection()" class="w-full flex items-center justify-between px-1 py-1 text-left group">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-600">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                            待完成（${pendingBooked.length}）
+                        </span>
+                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 ${pendingChevron}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
                     </button>
-                    <button type="button" onclick="openTimePicker('${c.id}', '${b.id}')" class="px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-ink tabular-nums shrink-0">${b.time || '19:00'}</button>
-                    <button type="button" onclick="deductLesson('${c.id}')" class="shrink-0 w-12 h-12 rounded-full bg-ink hover:bg-gray-800 text-white text-sm font-bold flex items-center justify-center shadow-sm active:scale-95 transition-all">-1</button>
+                    <div class="${isPendingSectionExpanded ? 'space-y-3' : 'hidden'}">
+                        ${pendingBooked.map(({ client: c, booking: b }) => renderBookingCardHTML(c, b, 0)).join('')}
+                    </div>
                 </div>`;
-            }).join('');
+            }
+
+            if (doneBooked.length > 0) {
+                const chevron = isCompletedSectionExpanded ? 'rotate-0' : '-rotate-90';
+                html += `
+                <div class="pt-1 space-y-2.5">
+                    <button type="button" onclick="toggleCompletedSection()" class="w-full flex items-center justify-between px-1 py-1 text-left group">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            已完成（${doneBooked.length}）
+                        </span>
+                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 ${chevron}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div class="${isCompletedSectionExpanded ? 'space-y-3' : 'hidden'}">
+                        ${doneBooked.map(({ client: c, booking: b }) => renderBookingCardHTML(c, b, getBookingDoneCount(b))).join('')}
+                    </div>
+                </div>`;
+            }
+
+            listEl.innerHTML = html;
         }
         function clearDemoData() {
             clients = [];
@@ -1986,12 +2100,22 @@
             updateProfileDisplay();
             saveState();
         }
-        function deductLesson(clientId) {
+        function deductLesson(clientId, bookingId = null) {
             const client = clients.find(c => c.id === clientId);
             if (!client) return;
             if (client.remaining <= 0) {
-                showToast('套票堂數已用完，請先續費或編輯堂數', '⚠️');
+                showToast('套票堂數已用完，請先續堂／購買新套票', '⚠️');
+                openRenewModal(client.id);
                 return;
+            }
+            let targetBooking = null;
+            if (bookingId) {
+                targetBooking = ensureClientBookings(client).find(b => b.id === bookingId);
+                if (targetBooking) {
+                    const nextCount = getBookingDoneCount(targetBooking) + 1;
+                    targetBooking.doneCount = nextCount;
+                    targetBooking.done = nextCount > 0;
+                }
             }
             client.remaining -= 1;
             client.todayDoneCount = (client.todayDoneCount || 0) + 1;
@@ -2003,7 +2127,7 @@
             if (!Array.isArray(client.history)) client.history = [];
             const entry = { date: `今日 ${_todayMonth + 1}月${_todayDay}日`, note: `完成課堂 · ${svc.name}`, type: 'lesson' };
             client.history.unshift(entry);
-            lastDeductAction = { clientId: client.id, historyRef: entry };
+            lastDeductAction = { clientId: client.id, bookingId, historyRef: entry };
             saveState();
             renderTodayView();
             renderClientsList();
@@ -2016,6 +2140,14 @@
             if (client) {
                 client.remaining = Math.min(client.total, client.remaining + 1);
                 client.todayDoneCount = Math.max(0, (client.todayDoneCount || 0) - 1);
+                if (lastDeductAction.bookingId) {
+                    const b = ensureClientBookings(client).find(x => x.id === lastDeductAction.bookingId);
+                    if (b) {
+                        const nextCount = Math.max(0, getBookingDoneCount(b) - 1);
+                        b.doneCount = nextCount;
+                        b.done = nextCount > 0;
+                    }
+                }
                 const idx = client.history.indexOf(lastDeductAction.historyRef);
                 if (idx >= 0) client.history.splice(idx, 1);
             }
@@ -2310,13 +2442,91 @@
                 const idx = client.history.findIndex(h => h.type === 'lesson' && (h.date || '').includes('今日'));
                 if (idx >= 0) client.history.splice(idx, 1);
             }
-            if (lastDeductAction && lastDeductAction.clientId === client.id) lastDeductAction = null;
+            // 同步扣減該學員預約嘅 doneCount（優先處理最近扣堂嗰筆，再退回今日任何已完成預約）
+            const bookings = ensureClientBookings(client);
+            let targetBooking = null;
+            if (lastDeductAction && lastDeductAction.clientId === client.id && lastDeductAction.bookingId) {
+                targetBooking = bookings.find(x => x.id === lastDeductAction.bookingId && getBookingDoneCount(x) > 0);
+            }
+            if (!targetBooking) {
+                targetBooking = bookings.find(x => x.date === selectedDateISO && getBookingDoneCount(x) > 0)
+                    || bookings.find(x => getBookingDoneCount(x) > 0);
+            }
+            if (targetBooking) {
+                const nextCount = Math.max(0, getBookingDoneCount(targetBooking) - 1);
+                targetBooking.doneCount = nextCount;
+                targetBooking.done = nextCount > 0;
+            }
+            if (lastDeductAction && lastDeductAction.clientId === client.id) {
+                lastDeductAction = null;
+            }
             saveState();
             renderTodayView();
             renderClientsList();
             renderMonthlyChart();
             openClientDetail(client.id);
             showToast('已復原 1 堂今日扣堂', '↩');
+        }
+        function setRenewCount(val) {
+            const el = document.getElementById('renew-count-input');
+            if (el) el.value = val;
+        }
+        function openRenewModal(clientId) {
+            const client = clients.find(c => c.id === clientId);
+            if (!client) return;
+            activeRenewClientId = client.id;
+            const subEl = document.getElementById('renew-subtitle');
+            if (subEl) subEl.textContent = `${client.name} · 現餘 ${client.remaining} / ${client.total} 堂`;
+            const countEl = document.getElementById('renew-count-input');
+            if (countEl) countEl.value = 10;
+            const dateEl = document.getElementById('renew-date-input');
+            if (dateEl) dateEl.value = TODAY_ISO;
+            // 預設新到期日為 3 個月後
+            const expDate = new Date(_todayYear, _todayMonth + 3, _todayDay);
+            const expEl = document.getElementById('renew-expiry-input');
+            if (expEl) expEl.value = formatISODate(expDate);
+            const modal = document.getElementById('renew-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.querySelector('.bottom-sheet-backdrop').classList.remove('opacity-0');
+                modal.querySelector('.bottom-sheet-panel').classList.remove('translate-y-full');
+            });
+        }
+        function closeRenewModal() {
+            const modal = document.getElementById('renew-modal');
+            if (!modal) return;
+            modal.querySelector('.bottom-sheet-backdrop').classList.add('opacity-0');
+            modal.querySelector('.bottom-sheet-panel').classList.add('translate-y-full');
+            setTimeout(() => modal.classList.add('hidden'), 260);
+        }
+        function confirmRenewPackage() {
+            const client = clients.find(c => c.id === activeRenewClientId);
+            if (!client) return;
+            const addCount = Math.max(1, parseInt(document.getElementById('renew-count-input')?.value, 10) || 10);
+            const buyDateISO = document.getElementById('renew-date-input')?.value || TODAY_ISO;
+            const newExpiry = document.getElementById('renew-expiry-input')?.value || client.expiry || '2027-03-31';
+            const [, bm, bd] = buyDateISO.split('-').map(Number);
+            const dateLabel = buyDateISO === TODAY_ISO
+                ? `今日 ${_todayMonth + 1}月${_todayDay}日`
+                : `${bm}月${bd}日`;
+            client.remaining += addCount;
+            client.total += addCount;
+            client.expiry = newExpiry;
+            if (!Array.isArray(client.history)) client.history = [];
+            client.history.unshift({
+                date: dateLabel,
+                note: `續堂／購買 ${addCount} 堂套票（有效期至 ${newExpiry}）`,
+                type: 'purchase'
+            });
+            saveState();
+            closeRenewModal();
+            renderTodayView();
+            renderClientsList();
+            if (activeDetailClientId === client.id) {
+                openClientDetail(client.id);
+            }
+            showToast(`已為 ${client.name} 續堂 +${addCount} 堂`, '✓');
         }
         function copyClientLink() {
             const client = clients.find(c => c.id === activeDetailClientId);
@@ -2816,7 +3026,8 @@
                 { id: 'add-client-modal', close: closeAddClientModal },
                 { id: 'time-picker-modal', close: closeTimePicker },
                 { id: 'add-service-modal', close: closeAddServiceModal },
-                { id: 'full-calendar-modal', close: closeFullCalendar }
+                { id: 'full-calendar-modal', close: closeFullCalendar },
+                { id: 'renew-modal', close: closeRenewModal }
             ];
             sheets.forEach(({ id, close }) => {
                 const modal = document.getElementById(id);
