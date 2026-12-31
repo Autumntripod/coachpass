@@ -3,35 +3,329 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CoachPass</title>
+    <title>CoachPass v2.6</title>
     <meta name="application-name" content="CoachPass">
     <meta name="apple-mobile-web-app-title" content="CoachPass">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
-                    },
-                    colors: {
-                        canvas: '#F4F5F7',
-                        ink: '#111827',
-                    },
-                    boxShadow: {
-                        card: '0 2px 12px rgba(17, 24, 39, 0.04)',
-                        float: '0 10px 30px rgba(17, 24, 39, 0.16)',
-                    }
-                }
-            }
-        }
-    </script>
+    <style>
+/* CoachPass v2: utility CSS inlined (no CDN dependency) */
+*,::before,::after{box-sizing:border-box;border:0 solid #e5e7eb}
+html{line-height:1.5;-webkit-text-size-adjust:100%;font-family:'Inter','Noto Sans TC',sans-serif}
+body{margin:0;line-height:inherit}
+h1,h2,h3,h4,h5,h6,p{margin:0;font-size:inherit;font-weight:inherit}
+button,input,select,textarea{font:inherit;color:inherit;margin:0;padding:0;background:transparent}
+button{cursor:pointer}
+input,select,textarea{border-style:solid}
+svg{display:block;vertical-align:middle}
+[hidden]{display:none}
+.flex{display:flex}
+.grid{display:grid}
+.inline-flex{display:inline-flex}
+.-translate-y-1\/2{--tw-ty:-50%;transform:translateY(var(--tw-ty,0)) rotate(var(--tw-rot,0deg)) scale(var(--tw-sx,1),var(--tw-sy,1))}
+.absolute{position:absolute}
+.active\:scale-95:active{--tw-sx:0.95;--tw-sy:0.95;transform:translateY(var(--tw-ty,0)) rotate(var(--tw-rot,0deg)) scale(var(--tw-sx,1),var(--tw-sy,1))}
+.active\:scale-\[0\.98\]:active{--tw-sx:0.98;--tw-sy:0.98;transform:translateY(var(--tw-ty,0)) rotate(var(--tw-rot,0deg)) scale(var(--tw-sx,1),var(--tw-sy,1))}
+.active\:scale-\[0\.99\]:active{--tw-sx:0.99;--tw-sy:0.99;transform:translateY(var(--tw-ty,0)) rotate(var(--tw-rot,0deg)) scale(var(--tw-sx,1),var(--tw-sy,1))}
+.backdrop-blur-\[1px\]{backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px)}
+.backdrop-blur-md{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.backdrop-blur-sm{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.bg-amber-50{background-color:#fffbeb}
+.bg-amber-50\/70{background-color:rgba(255,251,235,0.7)}
+.bg-amber-500{background-color:#f59e0b}
+.bg-black\/40{background-color:rgba(0,0,0,0.4)}
+.bg-black\/45{background-color:rgba(0,0,0,0.45)}
+.bg-blue-50{background-color:#eff6ff}
+.bg-blue-500{background-color:#3b82f6}
+.bg-canvas{background-color:#F4F5F7}
+.bg-emerald-400{background-color:#34d399}
+.bg-emerald-50{background-color:#ecfdf5}
+.bg-emerald-500{background-color:#10b981}
+.bg-emerald-600{background-color:#059669}
+.bg-gray-100{background-color:#f3f4f6}
+.bg-gray-200{background-color:#e5e7eb}
+.bg-gray-200\/60{background-color:rgba(229,231,235,0.6)}
+.bg-gray-200\/70{background-color:rgba(229,231,235,0.7)}
+.bg-gray-300{background-color:#d1d5db}
+.bg-gray-50{background-color:#f9fafb}
+.bg-ink{background-color:#111827}
+.bg-purple-50\/60{background-color:rgba(250,245,255,0.6)}
+.bg-red-50{background-color:#fef2f2}
+.bg-red-500{background-color:#ef4444}
+.bg-transparent{background-color:transparent}
+.bg-white{background-color:#ffffff}
+.bg-white\/15{background-color:rgba(255,255,255,0.15)}
+.bg-white\/95{background-color:rgba(255,255,255,0.95)}
+.border{border-width:1px}
+.border-amber-200\/70{border-color:rgba(253,230,138,0.7)}
+.border-amber-200\/80{border-color:rgba(253,230,138,0.8)}
+.border-b{border-bottom-width:1px}
+.border-blue-200\/70{border-color:rgba(191,219,254,0.7)}
+.border-blue-200\/80{border-color:rgba(191,219,254,0.8)}
+.border-dashed{border-style:dashed}
+.border-emerald-200\/70{border-color:rgba(167,243,208,0.7)}
+.border-emerald-300{border-color:#6ee7b7}
+.border-gray-100{border-color:#f3f4f6}
+.border-gray-200{border-color:#e5e7eb}
+.border-gray-200\/60{border-color:rgba(229,231,235,0.6)}
+.border-gray-200\/70{border-color:rgba(229,231,235,0.7)}
+.border-gray-200\/80{border-color:rgba(229,231,235,0.8)}
+.border-gray-300{border-color:#d1d5db}
+.border-ink{border-color:#111827}
+.border-purple-200\/70{border-color:rgba(233,213,255,0.7)}
+.border-red-200\/70{border-color:rgba(254,202,202,0.7)}
+.border-t{border-top-width:1px}
+.border-white\/10{border-color:rgba(255,255,255,0.1)}
+.bottom-20{bottom:5rem}
+.cursor-grab{cursor:grab}
+.cursor-not-allowed{cursor:not-allowed}
+.cursor-pointer{cursor:pointer}
+.flex-1{flex:1 1 0%}
+.flex-col{flex-direction:column}
+.flex-wrap{flex-wrap:wrap}
+.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}
+.focus\:ring-2:focus{--tw-ring-shadow:0 0 0 2px var(--tw-ring-color,rgba(59,130,246,0.5));box-shadow:var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}
+.focus\:ring-ink\/10:focus{--tw-ring-color:rgba(17,24,39,0.1)}
+.font-bold{font-weight:700}
+.font-medium{font-weight:500}
+.font-semibold{font-weight:600}
+.gap-0\.5{gap:0.125rem}
+.gap-1{gap:0.25rem}
+.gap-1\.5{gap:0.375rem}
+.gap-2{gap:0.5rem}
+.gap-2\.5{gap:0.625rem}
+.gap-3{gap:0.75rem}
+.gap-4{gap:1rem}
+.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}
+.h-1{height:0.25rem}
+.h-1\.5{height:0.375rem}
+.h-10{height:2.5rem}
+.h-11{height:2.75rem}
+.h-12{height:3rem}
+.h-16{height:4rem}
+.h-2{height:0.5rem}
+.h-4{height:1rem}
+.h-5{height:1.25rem}
+.h-6{height:1.5rem}
+.h-8{height:2rem}
+.h-9{height:2.25rem}
+.h-\[100dvh\]{height:100dvh}
+.h-\[120px\]{height:120px}
+.h-\[18px\]{height:18px}
+.h-\[62px\]{height:62px}
+.h-full{height:100%}
+.hover\:bg-blue-100:hover{background-color:#dbeafe}
+.hover\:bg-emerald-100:hover{background-color:#d1fae5}
+.hover\:bg-emerald-700:hover{background-color:#047857}
+.hover\:bg-gray-100:hover{background-color:#f3f4f6}
+.hover\:bg-gray-200:hover{background-color:#e5e7eb}
+.hover\:bg-gray-50:hover{background-color:#f9fafb}
+.hover\:bg-gray-800:hover{background-color:#1f2937}
+.hover\:bg-red-100:hover{background-color:#fee2e2}
+.hover\:bg-red-600:hover{background-color:#dc2626}
+.hover\:bg-white\/25:hover{background-color:rgba(255,255,255,0.25)}
+.hover\:text-blue-700:hover{color:#1d4ed8}
+.hover\:text-blue-900:hover{color:#1e3a8a}
+.hover\:text-gray-500:hover{color:#6b7280}
+.hover\:text-ink:hover{color:#111827}
+.hover\:text-red-500:hover{color:#ef4444}
+.inset-0{inset:0}
+.items-baseline{align-items:baseline}
+.items-center{align-items:center}
+.items-end{align-items:flex-end}
+.items-start{align-items:flex-start}
+.justify-around{justify-content:space-around}
+.justify-between{justify-content:space-between}
+.justify-center{justify-content:center}
+.justify-end{justify-content:flex-end}
+.leading-relaxed{line-height:1.625}
+.left-3\.5{left:0.875rem}
+.left-4{left:1rem}
+.max-h-\[85vh\]{max-height:85vh}
+.max-h-\[88vh\]{max-height:88vh}
+.max-h-\[90vh\]{max-height:90vh}
+.max-w-\[28px\]{max-width:28px}
+.max-w-\[320px\]{max-width:320px}
+.mb-1{margin-bottom:0.25rem}
+.min-h-screen{min-height:100vh}
+.min-w-0{min-width:0rem}
+.min-w-\[26px\]{min-width:26px}
+.min-w-\[48px\]{min-width:48px}
+.ml-1{margin-left:0.25rem}
+.ml-2{margin-left:0.5rem}
+.mt-0\.5{margin-top:0.125rem}
+.mt-1{margin-top:0.25rem}
+.mt-1\.5{margin-top:0.375rem}
+.mt-2\.5{margin-top:0.625rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.opacity-0{opacity:0}
+.opacity-40{opacity:0.4}
+.overflow-hidden{overflow:hidden}
+.overflow-x-auto{overflow-x:auto}
+.overflow-y-auto{overflow-y:auto}
+.p-0{padding:0rem}
+.p-0\.5{padding:0.125rem}
+.p-1{padding:0.25rem}
+.p-1\.5{padding:0.375rem}
+.p-3{padding:0.75rem}
+.p-3\.5{padding:0.875rem}
+.p-4{padding:1rem}
+.p-5{padding:1.25rem}
+.p-6{padding:1.5rem}
+.p-8{padding:2rem}
+.pb-24{padding-bottom:6rem}
+.pb-3{padding-bottom:0.75rem}
+.pl-10{padding-left:2.5rem}
+.placeholder\:text-gray-400::placeholder{color:#9ca3af}
+.pointer-events-auto{pointer-events:auto}
+.pointer-events-none{pointer-events:none}
+.pr-2{padding-right:0.5rem}
+.pr-4{padding-right:1rem}
+.pt-1{padding-top:0.25rem}
+.pt-2{padding-top:0.5rem}
+.pt-4{padding-top:1rem}
+.pt-5{padding-top:1.25rem}
+.pt-6{padding-top:1.5rem}
+.pt-7{padding-top:1.75rem}
+.px-1{padding-left:0.25rem;padding-right:0.25rem}
+.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}
+.px-2{padding-left:0.5rem;padding-right:0.5rem}
+.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}
+.px-3{padding-left:0.75rem;padding-right:0.75rem}
+.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.px-6{padding-left:1.5rem;padding-right:1.5rem}
+.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}
+.py-1{padding-top:0.25rem;padding-bottom:0.25rem}
+.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}
+.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}
+.py-3{padding-top:0.75rem;padding-bottom:0.75rem}
+.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.py-5{padding-top:1.25rem;padding-bottom:1.25rem}
+.relative{position:relative}
+.resize-none{resize:none}
+.right-4{right:1rem}
+.ring-1{--tw-ring-shadow:0 0 0 1px var(--tw-ring-color,rgba(59,130,246,0.5));box-shadow:var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}
+.ring-2{--tw-ring-shadow:0 0 0 2px var(--tw-ring-color,rgba(59,130,246,0.5));box-shadow:var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}
+.ring-emerald-200\/70{--tw-ring-color:rgba(167,243,208,0.7)}
+.ring-ink{--tw-ring-color:#111827}
+.ring-red-400{--tw-ring-color:#f87171}
+.rotate-0{--tw-rot:0deg;transform:translateY(var(--tw-ty,0)) rotate(var(--tw-rot,0deg)) scale(var(--tw-sx,1),var(--tw-sy,1))}
+.rounded-2xl{border-radius:1rem}
+.rounded-3xl{border-radius:1.5rem}
+.rounded-\[28px\]{border-radius:28px}
+.rounded-full{border-radius:9999px}
+.rounded-lg{border-radius:0.5rem}
+.rounded-t-\[28px\]{border-top-left-radius:28px;border-top-right-radius:28px}
+.rounded-xl{border-radius:0.75rem}
+.scale-\[0\.96\]{--tw-sx:0.96;--tw-sy:0.96;transform:translateY(var(--tw-ty,0)) rotate(var(--tw-rot,0deg)) scale(var(--tw-sx,1),var(--tw-sy,1))}
+.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,0.25);box-shadow:var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}
+.shadow-card{--tw-shadow:0 2px 12px rgba(17,24,39,0.04);box-shadow:var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}
+.shadow-float{--tw-shadow:0 10px 30px rgba(17,24,39,0.16);box-shadow:var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}
+.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);box-shadow:var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}
+.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,0.05);box-shadow:var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}
+.shrink-0{flex-shrink:0}
+.space-y-0\.5>:not([hidden])~:not([hidden]){margin-top:0.125rem}
+.space-y-1>:not([hidden])~:not([hidden]){margin-top:0.25rem}
+.space-y-1\.5>:not([hidden])~:not([hidden]){margin-top:0.375rem}
+.space-y-2>:not([hidden])~:not([hidden]){margin-top:0.5rem}
+.space-y-2\.5>:not([hidden])~:not([hidden]){margin-top:0.625rem}
+.space-y-3>:not([hidden])~:not([hidden]){margin-top:0.75rem}
+.space-y-3\.5>:not([hidden])~:not([hidden]){margin-top:0.875rem}
+.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}
+.space-y-5>:not([hidden])~:not([hidden]){margin-top:1.25rem}
+.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-3xl{font-size:1.875rem;line-height:2.25rem}
+.text-\[10px\]{font-size:10px}
+.text-\[11px\]{font-size:11px}
+.text-amber-600{color:#d97706}
+.text-amber-700{color:#b45309}
+.text-amber-900{color:#78350f}
+.text-base{font-size:1rem;line-height:1.5rem}
+.text-blue-600{color:#2563eb}
+.text-blue-700{color:#1d4ed8}
+.text-blue-800{color:#1e40af}
+.text-center{text-align:center}
+.text-emerald-600{color:#059669}
+.text-emerald-700{color:#047857}
+.text-gray-400{color:#9ca3af}
+.text-gray-500{color:#6b7280}
+.text-gray-600{color:#4b5563}
+.text-gray-700{color:#374151}
+.text-ink{color:#111827}
+.text-left{text-align:left}
+.text-red-500{color:#ef4444}
+.text-red-600{color:#dc2626}
+.text-right{text-align:right}
+.text-sm{font-size:0.875rem;line-height:1.25rem}
+.text-white{color:#ffffff}
+.text-white\/50{color:rgba(255,255,255,0.5)}
+.text-white\/60{color:rgba(255,255,255,0.6)}
+.text-white\/70{color:rgba(255,255,255,0.7)}
+.text-white\/75{color:rgba(255,255,255,0.75)}
+.text-white\/80{color:rgba(255,255,255,0.8)}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-xs{font-size:0.75rem;line-height:1rem}
+.top-1\/2{top:50%}
+.tracking-tight{letter-spacing:-0.025em}
+.tracking-wide{letter-spacing:0.025em}
+.tracking-wider{letter-spacing:0.05em}
+.tracking-widest{letter-spacing:0.1em}
+.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms}
+.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms}
+.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms}
+.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms}
+.translate-y-4{--tw-ty:1rem;transform:translateY(var(--tw-ty,0)) rotate(var(--tw-rot,0deg)) scale(var(--tw-sx,1),var(--tw-sy,1))}
+.translate-y-full{--tw-ty:100%;transform:translateY(var(--tw-ty,0)) rotate(var(--tw-rot,0deg)) scale(var(--tw-sx,1),var(--tw-sy,1))}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.underline{text-decoration-line:underline}
+.underline-offset-2{text-underline-offset:2px}
+.uppercase{text-transform:uppercase}
+.w-1{width:0.25rem}
+.w-1\.5{width:0.375rem}
+.w-10{width:2.5rem}
+.w-11{width:2.75rem}
+.w-12{width:3rem}
+.w-16{width:4rem}
+.w-2{width:0.5rem}
+.w-2\.5{width:0.625rem}
+.w-4{width:1rem}
+.w-5{width:1.25rem}
+.w-6{width:1.5rem}
+.w-8{width:2rem}
+.w-9{width:2.25rem}
+.w-\[18px\]{width:18px}
+.w-full{width:100%}
+.whitespace-nowrap{white-space:nowrap}
+.whitespace-pre-line{white-space:pre-line}
+.z-30{z-index:30}
+.z-40{z-index:40}
+.z-50{z-index:50}
+.z-\[60\]{z-index:60}
+.z-\[61\]{z-index:61}
+.z-\[62\]{z-index:62}
+.z-\[70\]{z-index:70}
+.hidden{display:none}
+.duration-200{transition-duration:200ms}
+.duration-300{transition-duration:300ms}
+@media (min-width:640px){
+.sm\:border-\[10px\]{border-width:10px}
+.sm\:border-gray-900{border-color:#111827}
+.sm\:h-\[844px\]{height:844px}
+.sm\:max-w-\[410px\]{max-width:410px}
+.sm\:p-6{padding:1.5rem}
+.sm\:rounded-\[40px\]{border-radius:40px}
+}
+    </style>
     <style>
         html, body {
             background-color: #E9ECEF;
@@ -188,6 +482,11 @@
             border: 1px solid rgba(255, 255, 255, 0.14);
             box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
         }
+        @keyframes cpModeEnter {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .cp-mode-enter { animation: cpModeEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -203,6 +502,28 @@
         }
         .bottom-sheet-panel {
             transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+            touch-action: none;
+        }
+        .bottom-sheet-panel .overflow-y-auto {
+            touch-action: pan-y;
+        }
+        .sheet-grabber {
+            position: relative;
+            cursor: grab;
+            touch-action: none;
+        }
+        .sheet-grabber::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 140px;
+            height: 32px;
+            transform: translate(-50%, -50%);
+        }
+        .bottom-sheet-panel.p-6 > .sheet-grabber {
+            margin-top: -14px !important;
+            margin-bottom: -8px !important;
         }
         #deduct-sheet .bottom-sheet-panel {
             transform-origin: center bottom;
@@ -419,6 +740,15 @@
                     <span class="text-xs font-bold text-amber-700 shrink-0 ml-2">查看 ›</span>
                 </button>
 
+                <div id="backup-reminder-banner" class="hidden w-full bg-emerald-50 border border-emerald-200/80 rounded-2xl px-4 py-3 space-y-2">
+                    <p class="text-xs font-semibold text-emerald-900">記得匯出備份</p>
+                    <p id="backup-reminder-text" class="text-[11px] leading-relaxed text-emerald-800">試用版資料只存喺呢部機。匯出備份檔保存好，換機或清瀏覽器紀錄都還原到。</p>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="exportBackupJSON()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 rounded-xl transition-colors">匯出備份</button>
+                        <button type="button" onclick="snoozeBackupReminder()" class="px-3 bg-white/70 hover:bg-white text-emerald-800 text-xs font-semibold py-2 rounded-xl transition-colors">稍後再提</button>
+                    </div>
+                </div>
+
                 <div id="demo-mode-banner" class="hidden w-full bg-blue-50 border border-blue-200/80 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
                     <span class="text-[11px] font-medium text-blue-800 truncate">目前顯示示範數據試用中</span>
                     <button onclick="clearDemoData()" class="shrink-0 text-[11px] font-bold text-blue-700 hover:text-blue-900 underline underline-offset-2">清空並空白開始</button>
@@ -431,6 +761,13 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <div id="week-calendar-strip" class="flex-1 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+                        <button type="button" id="strip-today-btn" onclick="jumpToTodayStrip()" class="shrink-0 h-[62px] px-2.5 rounded-2xl bg-white border border-gray-200/80 shadow-sm flex flex-col items-center justify-center gap-1 text-gray-400 hover:text-ink hover:bg-gray-50 active:scale-95 transition-all" aria-label="跳回今日">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="8" stroke-linecap="round"/>
+                                <circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/>
+                            </svg>
+                            <span class="text-[10px] font-semibold">今日</span>
+                        </button>
                         <button type="button" onclick="openFullCalendar()" class="shrink-0 h-[62px] px-3 rounded-2xl bg-white border border-gray-200/80 shadow-sm flex flex-col items-center justify-center gap-1 text-gray-600 hover:text-ink hover:bg-gray-50 active:scale-95 transition-all" aria-label="展開完整月曆">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <rect x="3" y="4" width="18" height="17" rx="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -461,7 +798,7 @@
                 <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
                     <button onclick="setClientFilter('all')" data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ink text-white shrink-0">全部</button>
                     <button onclick="setClientFilter('low')" data-filter="low" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-gray-200 text-gray-600 shrink-0">即將續費 (剩 2 堂內)</button>
-                    <button onclick="setClientFilter('expired')" data-filter="expired" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-gray-200 text-gray-600 shrink-0">已到期</button>
+                    <button onclick="setClientFilter('expired')" data-filter="expired" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-gray-200 text-gray-600 shrink-0">已到期／用完</button>
                 </div>
                 <div id="clients-list" class="space-y-3 pt-1"></div>
             </section>
@@ -572,16 +909,19 @@
                 <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
                     <div>
                         <h3 class="text-sm font-bold text-ink">資料備份與還原</h3>
-                        <p class="text-[11px] text-gray-400">所有資料儲存於本機，建議定期匯出備份</p>
+                        <p class="text-[11px] leading-relaxed text-gray-500">試用版資料只存喺你部機，唔會上傳。換機、清瀏覽器紀錄之前，記得先匯出備份。</p>
+                        <p id="last-backup-label" class="text-[11px] font-medium text-gray-400 mt-1.5">上次備份：未曾匯出</p>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5">
                         <button type="button" onclick="exportBackupJSON()" class="bg-gray-100 hover:bg-gray-200 text-ink text-xs font-semibold py-2.5 rounded-xl transition-colors">匯出備份 (.json)</button>
                         <label class="bg-gray-100 hover:bg-gray-200 text-ink text-xs font-semibold py-2.5 rounded-xl transition-colors text-center cursor-pointer">
-                            匯入還原
+                            匯入備份
                             <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden">
                         </label>
                     </div>
                 </div>
+                <button type="button" onclick="sendFeedback()" class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/70 text-xs font-semibold py-3 rounded-2xl transition-colors">俾意見（試用回饋）</button>
+                <p class="text-center text-[10px] text-gray-400">CoachPass v2.6 · 試用版</p>
             </section>
         </main>
 
@@ -614,6 +954,7 @@
         <div id="deduct-sheet" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
             <div onclick="closeDeductSheet()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
             <div class="bottom-sheet-panel translate-y-full opacity-0 scale-[0.96] relative bg-canvas rounded-t-[28px] max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+                <div class="sheet-grabber" style="width:36px;height:4px;background:#d1d5db;border-radius:9999px;margin:10px auto 4px;flex-shrink:0"></div>
                 <div class="shrink-0 px-6 pt-4 pb-3 flex items-center justify-between border-b border-gray-200/70 bg-white">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -656,6 +997,7 @@
         <div id="client-detail-modal" class="hidden absolute inset-0 z-40 flex flex-col justify-end">
             <div onclick="closeClientDetail()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
             <div class="bottom-sheet-panel translate-y-full relative bg-canvas rounded-t-[28px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+                <div class="sheet-grabber" style="width:36px;height:4px;background:#d1d5db;border-radius:9999px;margin:10px auto 4px;flex-shrink:0"></div>
                 <div class="shrink-0 px-6 pt-4 pb-3 flex items-center justify-between border-b border-gray-200/70 bg-white">
                     <h3 class="text-base font-bold text-ink">學員專屬檔案</h3>
                     <div class="flex items-center gap-2">
@@ -670,7 +1012,7 @@
                         <span class="text-[11px] font-semibold text-gray-400">學員專屬會員卡</span>
                         <div class="flex items-center gap-3">
                             <button id="preview-mode-btn" type="button" onclick="toggleClientPreviewMode()" class="text-[11px] font-semibold text-gray-600 hover:text-ink transition-colors">預覽學員視角</button>
-                            <button type="button" onclick="copyClientLink()" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 transition-colors">複製連結</button>
+                            <button type="button" onclick="copyClientLink()" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 transition-colors">複製學員摘要</button>
                         </div>
                     </div>
                     <div id="member-pass-card" class="rounded-3xl p-5 text-white shadow-lg space-y-5" style="background: linear-gradient(135deg, #111827, #374151);">
@@ -697,8 +1039,12 @@
 
                     <div id="detail-edit-panel" class="hidden bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 space-y-3">
                         <div class="flex items-center justify-between">
-                            <p class="text-xs font-bold text-ink">手動修正套票資料</p>
+                            <p class="text-xs font-bold text-ink">編輯學員資料</p>
                             <span class="text-[10px] font-semibold text-amber-700">即時生效</span>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[11px] font-semibold text-gray-500">學員姓名</label>
+                            <input id="edit-client-name" type="text" placeholder="學員姓名" oninput="previewEditClientName()" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm text-ink focus:outline-none">
                         </div>
                         <div class="space-y-1">
                             <label class="text-[11px] font-semibold text-gray-500">WhatsApp 電話（含區號）</label>
@@ -774,7 +1120,8 @@
         <!-- 7. 新增學員／安排預約 Bottom Sheet -->
         <div id="add-client-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
             <div onclick="closeAddClientModal()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
-            <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] max-h-[88vh] flex flex-col shadow-2xl">
+            <div id="add-client-panel" class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] flex flex-col shadow-2xl" style="height:72%;max-height:88vh;transition:height 0.35s cubic-bezier(0.22,1,0.36,1)">
+                <div class="sheet-grabber" style="width:36px;height:4px;background:#d1d5db;border-radius:9999px;margin:10px auto 4px;flex-shrink:0"></div>
                 <div class="shrink-0 px-6 pt-4 pb-3 space-y-3 border-b border-gray-100">
                     <div class="flex items-center justify-between">
                         <h3 class="text-base font-bold text-ink">安排預約</h3>
@@ -787,7 +1134,7 @@
                         <button id="add-mode-new-btn" type="button" onclick="setAddModalMode('new')" class="py-1.5 rounded-xl text-xs font-semibold text-gray-500 transition-all">建立新學員</button>
                     </div>
                 </div>
-                <div class="flex-1 overflow-y-auto no-scrollbar px-6 py-4 space-y-3.5">
+                <div id="add-client-scroll" class="flex-1 overflow-y-auto no-scrollbar px-6 py-4 space-y-3.5">
                     <div id="add-existing-fields" class="space-y-3.5">
                         <div class="space-y-1">
                             <label class="text-[11px] font-semibold text-gray-500">選擇學員</label>
@@ -885,6 +1232,24 @@
             </div>
         </div>
 
+        <!-- 通用確認彈窗（app 內，唔用原生 confirm） -->
+        <div id="generic-confirm-modal" class="hidden absolute inset-0 z-[70] flex items-center justify-center p-6">
+            <div onclick="closeGenericConfirm()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>
+            <div class="relative bg-white rounded-[28px] p-6 w-full max-w-[320px] shadow-2xl space-y-4 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                </div>
+                <div class="space-y-1">
+                    <h3 id="generic-confirm-title" class="text-base font-bold text-ink">確認？</h3>
+                    <p id="generic-confirm-desc" class="text-xs text-gray-500 leading-relaxed"></p>
+                </div>
+                <div class="flex gap-2.5">
+                    <button type="button" onclick="closeGenericConfirm()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold py-3 rounded-2xl transition-colors">取消</button>
+                    <button type="button" id="generic-confirm-btn" onclick="confirmGenericConfirm()" class="flex-1 bg-ink hover:bg-gray-800 text-white text-xs font-semibold py-3 rounded-2xl transition-colors">確認</button>
+                </div>
+            </div>
+        </div>
+
         <!-- 8.65 重選導師角色確認彈窗 -->
         <div id="reset-role-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-6">
             <div onclick="closeResetRoleWarning()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>
@@ -908,6 +1273,7 @@
         <div id="time-picker-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
             <div onclick="closeTimePicker()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
             <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] p-6 space-y-4 shadow-2xl">
+                <div class="sheet-grabber" style="width:36px;height:4px;background:#d1d5db;border-radius:9999px;margin:10px auto 4px;flex-shrink:0"></div>
                 <div class="flex items-center justify-between">
                     <div>
                         <h3 class="text-base font-bold text-ink">安排／修改預約時間</h3>
@@ -940,6 +1306,7 @@
         <div id="add-service-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
             <div onclick="closeAddServiceModal()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
             <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] max-h-[85vh] flex flex-col shadow-2xl">
+                <div class="sheet-grabber" style="width:36px;height:4px;background:#d1d5db;border-radius:9999px;margin:10px auto 4px;flex-shrink:0"></div>
                 <div class="shrink-0 px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
                     <h3 class="text-base font-bold text-ink">新增課程項目</h3>
                     <button onclick="closeAddServiceModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
@@ -966,6 +1333,7 @@
         <div id="full-calendar-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
             <div onclick="closeFullCalendar()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
             <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] p-6 space-y-4 shadow-2xl">
+                <div class="sheet-grabber" style="width:36px;height:4px;background:#d1d5db;border-radius:9999px;margin:10px auto 4px;flex-shrink:0"></div>
                 <div class="flex items-center justify-between">
                     <h3 id="fc-month-title" class="text-base font-bold text-ink">2026年 12月</h3>
                     <div class="flex items-center gap-1.5">
@@ -984,10 +1352,31 @@
             </div>
         </div>
 
+        <!-- 10.4 試用回饋 Bottom Sheet -->
+        <div id="feedback-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
+            <div onclick="closeFeedback()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
+            <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] p-6 space-y-4 shadow-2xl">
+                <div class="sheet-grabber" style="width:36px;height:4px;background:#d1d5db;border-radius:9999px;margin:10px auto 4px;flex-shrink:0"></div>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-ink">俾意見</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">唔順嘅地方、想要嘅功能，寫低傳俾我哋就得</p>
+                    </div>
+                    <button type="button" onclick="closeFeedback()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center hover:bg-gray-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <textarea id="feedback-message" rows="5" placeholder="例如：邊度唔順？想要咩功能？" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3.5 text-sm text-ink focus:outline-none resize-none"></textarea>
+                <input id="feedback-contact" type="text" placeholder="聯絡方法（可選，方便我哋跟進）" class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-3.5 py-3 text-sm text-ink focus:outline-none">
+                <button type="button" id="feedback-submit-btn" onclick="submitFeedback()" class="w-full bg-ink hover:bg-gray-800 text-white text-sm font-semibold py-3.5 rounded-2xl transition-colors">傳送意見</button>
+            </div>
+        </div>
+
         <!-- 10.5 續堂／購買套票 Bottom Sheet -->
         <div id="renew-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
             <div onclick="closeRenewModal()" class="bottom-sheet-backdrop opacity-0 absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
             <div class="bottom-sheet-panel translate-y-full relative bg-white rounded-t-[28px] p-6 space-y-4 shadow-2xl">
+                <div class="sheet-grabber" style="width:36px;height:4px;background:#d1d5db;border-radius:9999px;margin:10px auto 4px;flex-shrink:0"></div>
                 <div class="flex items-center justify-between">
                     <div>
                         <h3 class="text-base font-bold text-ink">續堂／購買套票</h3>
@@ -1065,10 +1454,166 @@
         const _todayWeekdays = ['日', '一', '二', '三', '四', '五', '六'];
         const TODAY_ISO = `${_todayYear}-${String(_todayMonth + 1).padStart(2, '0')}-${String(_todayDay).padStart(2, '0')}`;
 
+        // ===== CoachPass v2: escaping, sanitisation, ledger helpers =====
+        function esc(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+        function isISODate(v) { return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + 'T00:00:00')); }
+        function safeId(v, prefix) {
+            const id = String(v ?? '');
+            return /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        }
+        function formatDateLabel(iso) {
+            if (!isISODate(iso)) return String(iso || '');
+            const [, m, d] = iso.split('-').map(Number);
+            return iso === TODAY_ISO ? `今日 ${m}月${d}日` : `${m}月${d}日`;
+        }
+        function makeHistoryEntry(type, note, occurredAt = TODAY_ISO, extra = {}) {
+            const when = isISODate(occurredAt) ? occurredAt : TODAY_ISO;
+            return { id: safeId('', 'h_'), date: formatDateLabel(when), occurredAt: when, createdAt: new Date().toISOString(), note: String(note || ''), type, ...extra };
+        }
+        function parseLegacyHistoryDate(label) {
+            const m = String(label || '').match(/(\d{1,2})月(\d{1,2})日/);
+            if (!m) return null;
+            const month = Number(m[1]), day = Number(m[2]);
+            if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+            // A December entry seen in January belongs to last year.
+            const year = month > _todayMonth + 1 ? _todayYear - 1 : _todayYear;
+            const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            return isISODate(iso) ? iso : null;
+        }
+        function sanitizeHistory(list) {
+            if (!Array.isArray(list)) return [];
+            return list.filter(h => h && typeof h === 'object').map(h => {
+                const occurredAt = isISODate(h.occurredAt) ? h.occurredAt : (parseLegacyHistoryDate(h.date) || TODAY_ISO);
+                return {
+                    id: safeId(h.id, 'h_'),
+                    date: typeof h.date === 'string' && h.date ? h.date.slice(0, 40) : formatDateLabel(occurredAt),
+                    occurredAt,
+                    createdAt: typeof h.createdAt === 'string' ? h.createdAt : null,
+                    note: String(h.note || '').slice(0, 300),
+                    type: ['lesson', 'purchase', 'adjustment'].includes(h.type) ? h.type : 'lesson',
+                    ...(typeof h.serviceId === 'string' ? { serviceId: safeId(h.serviceId, 's') } : {}),
+                    ...(typeof h.bookingId === 'string' ? { bookingId: safeId(h.bookingId, 'b_') } : {}),
+                    ...(Number.isFinite(h.delta) ? { delta: h.delta } : {})
+                };
+            });
+        }
+        function sanitizeGradient(tier) {
+            const hex = /^#[0-9a-fA-F]{6}$/.test(tier?.dot || '') ? tier.dot : '#111827';
+            const g = String(tier?.gradient || '');
+            return /^linear-gradient\(135deg, #[0-9a-fA-F]{6}, #[0-9a-fA-F]{6}\)$/.test(g) ? g : `linear-gradient(135deg, ${hex}, #111827)`;
+        }
+        function sanitizeStateData(data) {
+            if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('backup is not an object');
+            const out = { ...data };
+            if (out.services !== undefined) {
+                if (!Array.isArray(out.services)) throw new Error('services must be an array');
+                out.services = out.services.filter(x => x && typeof x === 'object' && typeof x.name === 'string' && x.name.trim()).map(x => ({
+                    id: safeId(x.id, 's'), name: x.name.trim().slice(0, 80),
+                    colorId: typeof x.colorId === 'string' ? x.colorId.slice(0, 40) : 'charcoal',
+                    tags: Array.isArray(x.tags) ? x.tags.filter(t => typeof t === 'string').map(t => t.slice(0, 40)).slice(0, 20) : []
+                }));
+            }
+            if (out.memberTiers !== undefined) {
+                if (!Array.isArray(out.memberTiers)) throw new Error('memberTiers must be an array');
+                out.memberTiers = out.memberTiers.filter(x => x && typeof x === 'object' && typeof x.label === 'string' && x.label.trim()).map(x => ({
+                    id: safeId(x.id, 'tier_'), label: x.label.trim().slice(0, 60),
+                    dot: /^#[0-9a-fA-F]{6}$/.test(x.dot || '') ? x.dot : '#111827',
+                    gradient: sanitizeGradient(x)
+                }));
+            }
+            if (out.clients !== undefined) {
+                if (!Array.isArray(out.clients)) throw new Error('clients must be an array');
+                out.clients = out.clients.filter(x => x && typeof x === 'object' && typeof x.name === 'string' && x.name.trim()).map(x => {
+                    const total = Math.max(0, Math.floor(Number(x.total) || 0));
+                    const remaining = Math.max(0, Math.min(Math.max(total, Math.floor(Number(x.remaining) || 0)), Math.floor(Number(x.remaining) || 0)));
+                    return {
+                        ...x,
+                        id: safeId(x.id, 'c'), name: x.name.trim().slice(0, 80),
+                        phone: String(x.phone || '').replace(/[^0-9+]/g, '').slice(0, 20),
+                        serviceId: safeId(x.serviceId, 's'),
+                        course: typeof x.course === 'string' ? x.course.slice(0, 80) : '',
+                        tierColorId: typeof x.tierColorId === 'string' ? x.tierColorId.slice(0, 40) : undefined,
+                        total: Math.max(total, remaining), remaining,
+                        expiry: isISODate(x.expiry) ? x.expiry : '',
+                        bookings: Array.isArray(x.bookings) ? x.bookings.filter(b => b && isISODate(b.date)).map(b => ({
+                            id: safeId(b.id, 'b_'), date: b.date,
+                            time: /^([01]\d|2[0-3]):[0-5]\d$/.test(b.time || '') ? b.time : '19:00',
+                            done: !!b.done, doneCount: Math.max(0, Math.floor(Number(b.doneCount) || (b.done ? 1 : 0)))
+                        })) : undefined,
+                        history: sanitizeHistory(x.history)
+                    };
+                });
+            }
+            return out;
+        }
+        function isExpired(client) { return !!(client && isISODate(client.expiry) && client.expiry < TODAY_ISO); }
+        function daysUntil(iso) {
+            if (!isISODate(iso)) return Infinity;
+            return Math.round((Date.parse(iso + 'T00:00:00') - Date.parse(TODAY_ISO + 'T00:00:00')) / 86400000);
+        }
+        function lessonEntriesInMonth(year, monthIndex) {
+            let count = 0;
+            clients.forEach(c => (c.history || []).forEach(h => {
+                if (h.type !== 'lesson' || !isISODate(h.occurredAt)) return;
+                const [y, m] = h.occurredAt.split('-').map(Number);
+                if (y === year && m === monthIndex + 1) count += 1;
+            }));
+            return count;
+        }
+        function getTodayDoneCount(client) {
+            return (client?.history || []).filter(h => h.type === 'lesson' && h.occurredAt === TODAY_ISO).length;
+        }
+        function syncTodayDoneCounts() { clients.forEach(c => { c.todayDoneCount = getTodayDoneCount(c); }); }
+        let genericConfirmCallback = null;
+        let genericConfirmCancelCallback = null;
+        function openGenericConfirm({ title, desc, confirmLabel = '確認', onConfirm, onCancel = null }) {
+            genericConfirmCallback = onConfirm;
+            genericConfirmCancelCallback = onCancel;
+            document.getElementById('generic-confirm-title').textContent = title;
+            document.getElementById('generic-confirm-desc').textContent = desc;
+            document.getElementById('generic-confirm-btn').textContent = confirmLabel;
+            const modal = document.getElementById('generic-confirm-modal');
+            modal.classList.remove('hidden');
+            modal.style.display = 'flex';
+            const backdrop = modal.querySelector('.bottom-sheet-backdrop');
+            if (backdrop) { backdrop.classList.remove('opacity-0'); backdrop.style.opacity = '1'; }
+        }
+        function closeGenericConfirm() {
+            const modal = document.getElementById('generic-confirm-modal');
+            const backdrop = modal.querySelector('.bottom-sheet-backdrop');
+            if (backdrop) { backdrop.classList.add('opacity-0'); backdrop.style.opacity = '0'; }
+            setTimeout(() => { modal.classList.add('hidden'); modal.style.display = 'none'; }, 200);
+            const onCancel = genericConfirmCancelCallback;
+            genericConfirmCallback = null;
+            genericConfirmCancelCallback = null;
+            if (typeof onCancel === 'function') onCancel();
+        }
+        function confirmGenericConfirm() {
+            const modal = document.getElementById('generic-confirm-modal');
+            modal.classList.add('hidden');
+            modal.style.display = 'none';
+            const cb = genericConfirmCallback;
+            genericConfirmCallback = null;
+            genericConfirmCancelCallback = null;
+            if (typeof cb === 'function') cb();
+        }
+        function confirmBookingAfterExpiry(client, dateISO, onOk) {
+            if (!client || !isISODate(client.expiry) || !isISODate(dateISO) || dateISO <= client.expiry) { onOk(); return; }
+            openGenericConfirm({
+                title: '預約日期已過期',
+                desc: `${client.name} 嘅套票有效期至 ${client.expiry}，呢個預約日期（${dateISO}）已過期。仍然要安排嗎？`,
+                confirmLabel: '仍然安排',
+                onConfirm: onOk
+            });
+        }
+
         function saveState() {
             try {
                 if (typeof localStorage === 'undefined') return;
                 const payload = {
+                    version: 2,
                     profile: { userName, userTitle, currentRoleId, customRoleLabel, currentTheme },
                     hasCompletedOnboarding,
                     isDemoMode,
@@ -1086,7 +1631,7 @@
                 if (typeof localStorage === 'undefined') return;
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return;
-                const data = JSON.parse(raw);
+                const data = sanitizeStateData(JSON.parse(raw));
                 if (data.profile) {
                     userName = data.profile.userName || userName;
                     userTitle = data.profile.userTitle ?? userTitle;
@@ -1099,6 +1644,8 @@
                 if (Array.isArray(data.services) && data.services.length) services = data.services;
                 if (Array.isArray(data.clients)) clients = data.clients;
                 if (Array.isArray(data.memberTiers) && data.memberTiers.length) memberTiers = data.memberTiers;
+                clients.forEach(c => { c.history = sanitizeHistory(c.history); });
+                syncTodayDoneCounts();
                 if (typeof data.waTemplate === 'string' && data.waTemplate.trim()) {
                     const waEl = document.getElementById('wa-template');
                     if (waEl) waEl.value = data.waTemplate;
@@ -1434,6 +1981,7 @@
             document.getElementById('detail-edit-toggle-btn').textContent = isDetailEditMode ? '完成' : '編輯';
             if (isDetailEditMode) {
                 syncMemberTierSelects();
+                document.getElementById('edit-client-name').value = client.name || '';
                 document.getElementById('edit-client-phone').value = client.phone || '';
                 document.getElementById('edit-client-tier').value = client.tierColorId || memberTiers[0]?.id || 'charcoal';
                 document.getElementById('edit-client-remaining').value = client.remaining;
@@ -1441,6 +1989,11 @@
                 document.getElementById('edit-client-expiry').value = client.expiry || '2027-03-31';
             }
             renderDetailTimeline(client);
+        }
+        function previewEditClientName() {
+            const val = document.getElementById('edit-client-name')?.value.trim();
+            const passNameEl = document.getElementById('pass-client-name');
+            if (passNameEl && val) passNameEl.textContent = val;
         }
         function previewEditTierColor() {
             const client = clients.find(c => c.id === activeDetailClientId);
@@ -1456,17 +2009,26 @@
         function saveDetailEdits() {
             const client = clients.find(c => c.id === activeDetailClientId);
             if (!client) return;
+            const newName = document.getElementById('edit-client-name').value.trim();
+            if (!newName) { showToast('請輸入學員姓名', '⚠️'); document.getElementById('edit-client-name').focus(); return; }
+            client.name = newName;
             client.phone = document.getElementById('edit-client-phone').value.trim();
             client.tierColorId = document.getElementById('edit-client-tier').value || 'charcoal';
             client.total = Math.max(1, parseInt(document.getElementById('edit-client-total').value, 10) || client.total);
+            const prevRemaining = client.remaining;
             client.remaining = Math.max(0, Math.min(client.total, parseInt(document.getElementById('edit-client-remaining').value, 10) || 0));
+            if (client.remaining !== prevRemaining) {
+                if (!Array.isArray(client.history)) client.history = [];
+                client.history.unshift(makeHistoryEntry('adjustment', `手動修正剩餘堂數：${prevRemaining} → ${client.remaining} 堂`, TODAY_ISO, { delta: client.remaining - prevRemaining }));
+            }
             client.expiry = document.getElementById('edit-client-expiry').value || client.expiry;
             isDetailEditMode = false;
             saveState();
-            openClientDetail(client.id);
-            renderTodayView();
-            renderClientsList();
-            showToast('已儲存學員套票修改', '✓');
+            const passNameEl = document.getElementById('pass-client-name');
+            if (passNameEl) passNameEl.textContent = client.name;
+            try { openClientDetail(client.id); } catch (e) { console.warn('openClientDetail after save failed:', e); }
+            try { renderTodayView(); renderClientsList(); } catch (e) { console.warn('re-render after save failed:', e); }
+            showToast(`已儲存學員資料修改：${client.name}`, '✓');
         }
         function deleteBookingItem(clientId, bookingId) {
             const client = clients.find(c => c.id === clientId);
@@ -1595,7 +2157,7 @@
             document.getElementById('ob-next-btn').textContent = onboardingStep === 3 ? '空白開始使用' : '下一步';
             if (onboardingStep === 3) {
                 const sel = document.getElementById('ob-first-client-service');
-                if (sel) sel.innerHTML = services.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+                if (sel) sel.innerHTML = services.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
             }
         }
         function prevOnboardingStep() {
@@ -1639,7 +2201,7 @@
                     nextDate: TODAY_ISO, time: '19:00',
                     bookings: [{ id: 'b_' + Date.now(), date: TODAY_ISO, time: '19:00', done: false }],
                     total, remaining: total, expiry: '2027-03-31', todayBooked: true, todayDoneCount: 0,
-                    history: [{ date: `今日 ${_todayMonth + 1}月${_todayDay}日`, note: `購買 ${total} 堂套票`, type: 'purchase' }]
+                    history: [makeHistoryEntry('purchase', `購買 ${total} 堂套票`, TODAY_ISO, { delta: total })]
                 }] : [];
                 isDemoMode = false;
             }
@@ -1681,12 +2243,19 @@
             if (h < 18) return '午安';
             return '晚安';
         }
-        function getCurrentMonthTotal() {
-            const decBase = isDemoMode ? 46 : 0;
-            const doneCount = clients.reduce((sum, c) => sum + (c.todayDoneCount || 0), 0);
-            return decBase + doneCount;
+        function monthLessonTotal(year, monthIndex) {
+            if (isDemoMode && year === _todayYear && monthIndex < _todayMonth) return baseYearMonthlyCounts[monthIndex] || 0;
+            if (isDemoMode && year === _todayYear && monthIndex === _todayMonth) {
+                return 46 + clients.reduce((sum, c) => sum + getTodayDoneCount(c), 0);
+            }
+            return lessonEntriesInMonth(year, monthIndex);
         }
+        function getCurrentMonthTotal() { return monthLessonTotal(_todayYear, _todayMonth); }
         function updateProfileDisplay() {
+            const settingsNameEl = document.getElementById('settings-user-name');
+            const settingsTitleEl = document.getElementById('settings-user-title');
+            if (settingsNameEl && document.activeElement !== settingsNameEl) settingsNameEl.value = userName || '';
+            if (settingsTitleEl && document.activeElement !== settingsTitleEl) settingsTitleEl.value = userTitle || '';
             const dateLabelEl = document.getElementById('home-date-label');
             if (dateLabelEl) {
                 dateLabelEl.textContent = `${_todayMonth + 1}月${_todayDay}日 · 星期${_todayWeekdays[_now.getDay()]}`;
@@ -1755,14 +2324,32 @@
             return `${y}-${m}-${day}`;
         }
 
-        // 零跳動日曆列：固定以 TODAY_ISO 為中心建立 61 日，切換日期只改樣式＋平滑置中
+        // 日曆列以今日為中心；揀咗太遠嘅日子（例如下個月）就以嗰日為中心重建，確保條列跳到過去
+        function stripAnchorISO(selectedISO, todayISO) {
+            const a = Date.parse(selectedISO + 'T00:00:00');
+            const b = Date.parse(todayISO + 'T00:00:00');
+            if (!Number.isFinite(a) || !Number.isFinite(b)) return todayISO;
+            return Math.abs(Math.round((a - b) / 86400000)) > 20 ? selectedISO : todayISO;
+        }
         function selectCalendarDate(iso) {
             selectedDateISO = iso;
+            const strip = document.getElementById('week-calendar-strip');
+            if (strip && !strip.querySelector(`[data-date="${iso}"]`)) {
+                renderWeekCalendar(true);
+            }
             updateWeekCalendarSelection();
             renderTodayView(true);
             slideCalendarStripToDate(iso, 320);
         }
+        function jumpToTodayStrip() {
+            selectCalendarDate(TODAY_ISO);
+        }
         function updateWeekCalendarSelection() {
+            const todayBtn = document.getElementById('strip-today-btn');
+            if (todayBtn) {
+                const away = selectedDateISO !== TODAY_ISO;
+                todayBtn.className = `shrink-0 h-[62px] px-2.5 rounded-2xl shadow-sm flex flex-col items-center justify-center gap-1 active:scale-95 transition-all ${away ? 'bg-ink text-white hover:bg-gray-800' : 'bg-white border border-gray-200/80 text-gray-400 hover:text-ink hover:bg-gray-50'}`;
+            }
             const strip = document.getElementById('week-calendar-strip');
             if (!strip) return;
             strip.querySelectorAll('button[data-date]').forEach(btn => {
@@ -1902,9 +2489,10 @@
                 return;
             }
             const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
-            const [sy, sm, sd] = TODAY_ISO.split('-').map(Number);
+            const anchorISO = stripAnchorISO(selectedDateISO, TODAY_ISO);
+            const [sy, sm, sd] = anchorISO.split('-').map(Number);
             const anchorDate = new Date(sy || _todayYear, (sm || (_todayMonth + 1)) - 1, sd || _todayDay);
-            const spanDays = 30;
+            const spanDays = 45;
             const start = new Date(anchorDate);
             start.setDate(anchorDate.getDate() - spanDays);
             const items = [];
@@ -1952,11 +2540,11 @@
                 <div class="bg-white rounded-2xl p-4 shadow-card border ${cardBorder} flex items-center justify-between gap-3 transition-all">
                     <button type="button" onclick="openClientDetail('${c.id}')" class="flex-1 min-w-0 text-left">
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="text-sm font-bold text-ink truncate">${c.name}</span>
+                            <span class="text-sm font-bold text-ink truncate">${esc(c.name)}</span>
                             <span class="text-[11px] font-semibold text-gray-500 tabular-nums shrink-0">剩 ${c.remaining}/${c.total} 堂</span>
                             ${doneBadge}
                         </div>
-                        <p class="text-[11px] text-gray-400 mt-0.5 truncate">${svc.name}</p>
+                        <p class="text-[11px] text-gray-400 mt-0.5 truncate">${esc(svc.name)}</p>
                     </button>
                     <button type="button" onclick="openTimePicker('${c.id}', '${b.id}')" class="px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-ink tabular-nums shrink-0">${b.time || '19:00'}</button>
                     <button type="button" onclick="deductLesson('${c.id}', '${b.id}')" class="shrink-0 w-12 h-12 rounded-full bg-ink hover:bg-gray-800 text-white text-sm font-bold flex items-center justify-center shadow-sm active:scale-95 transition-all">-1</button>
@@ -1965,6 +2553,7 @@
         function renderTodayView(skipCalendarRebuild = false) {
             renderWeekCalendar(!skipCalendarRebuild);
             const listEl = document.getElementById('today-list');
+            updateBackupReminder();
             const demoBanner = document.getElementById('demo-mode-banner');
             if (demoBanner) demoBanner.classList.toggle('hidden', !isDemoMode || isDemoRecordMode);
             const booked = [];
@@ -1985,14 +2574,14 @@
             if (todayCountEl) todayCountEl.textContent = booked.length;
             if (todayDoneEl) todayDoneEl.textContent = `已完成 ${doneBooked.length} 堂`;
             if (monthCountEl) monthCountEl.textContent = monthTotal;
-            if (homeTrendEl) homeTrendEl.textContent = isDemoMode ? `↗ 較上月 +${(((monthTotal - 44) / 44) * 100).toFixed(1)}%` : '本月累計';
+            if (homeTrendEl) homeTrendEl.textContent = isDemoMode ? '示範數據' : '本月累計';
 
-            const lowCount = clients.filter(c => c.remaining > 0 && c.remaining <= 2).length;
+            const lowCount = clients.filter(c => c.remaining > 0 && (c.remaining <= 2 || daysUntil(c.expiry) <= 14)).length;
             const renewalBanner = document.getElementById('renewal-banner');
             const renewalText = document.getElementById('renewal-banner-text');
             if (renewalBanner && renewalText) {
                 renewalBanner.classList.toggle('hidden', lowCount === 0);
-                renewalText.textContent = `${lowCount} 位學員套票即將用完（剩 2 堂內）`;
+                renewalText.textContent = `${lowCount} 位學員套票即將用完或到期`;
             }
 
             if (!listEl) return;
@@ -2086,7 +2675,7 @@
             if (!listEl) return;
             const filtered = clients.filter(c => {
                 if (clientFilter === 'low' && !(c.remaining > 0 && c.remaining <= 2)) return false;
-                if (clientFilter === 'expired' && c.remaining > 0) return false;
+                if (clientFilter === 'expired' && !(c.remaining === 0 || isExpired(c))) return false;
                 if (q) {
                     const svc = getServiceById(c.serviceId);
                     return c.name.toLowerCase().includes(q) || svc.name.toLowerCase().includes(q);
@@ -2108,13 +2697,13 @@
                     <div class="flex items-center gap-3 min-w-0">
                         <span class="w-2.5 h-10 rounded-full shrink-0" style="background:${pal.gradient}"></span>
                         <div class="min-w-0">
-                            <p class="text-sm font-bold text-ink truncate">${c.name}</p>
-                            <p class="text-[11px] text-gray-400 truncate">${svc.name} · ${pal.label.split('（')[0]}</p>
+                            <p class="text-sm font-bold text-ink truncate">${esc(c.name)}</p>
+                            <p class="text-[11px] text-gray-400 truncate">${esc(svc.name)} · ${esc(pal.label.split('（')[0])}</p>
                         </div>
                     </div>
                     <div class="text-right shrink-0">
                         <p class="text-sm font-bold tabular-nums ${isLow ? 'text-amber-600' : (c.remaining === 0 ? 'text-red-500' : 'text-ink')}">${c.remaining} <span class="text-xs text-gray-400 font-medium">/ ${c.total}</span></p>
-                        <p class="text-[10px] text-gray-400 tabular-nums">${c.expiry || '-'}</p>
+                        <p class="text-[10px] tabular-nums ${isExpired(c) ? 'text-red-500 font-bold' : 'text-gray-400'}">${esc(c.expiry || '-')}${isExpired(c) ? ' 已到期' : ''}</p>
                     </div>
                 </button>`;
             }).join('');
@@ -2127,12 +2716,32 @@
             updateProfileDisplay();
             saveState();
         }
-        function deductLesson(clientId, bookingId = null) {
+        function deductLesson(clientId, bookingId = null, opts = {}) {
             const client = clients.find(c => c.id === clientId);
             if (!client) return;
             if (client.remaining <= 0) {
                 showToast('套票堂數已用完，請先續堂／購買新套票', '⚠️');
                 openRenewModal(client.id);
+                return;
+            }
+            if (isExpired(client) && !opts.confirmedExpired) {
+                openGenericConfirm({
+                    title: '套票已到期',
+                    desc: `${client.name} 嘅套票已於 ${client.expiry} 到期。仍然要扣 1 堂嗎？`,
+                    confirmLabel: '仍然扣堂',
+                    onConfirm: () => deductLesson(clientId, bookingId, { ...opts, confirmedExpired: true }),
+                    onCancel: () => openRenewModal(client.id)
+                });
+                return;
+            }
+            const existingBooking = bookingId ? ensureClientBookings(client).find(b => b.id === bookingId) : null;
+            if (existingBooking && getBookingDoneCount(existingBooking) > 0 && !opts.confirmedRepeat) {
+                openGenericConfirm({
+                    title: '再扣多一堂？',
+                    desc: `呢個預約已經扣咗 ${getBookingDoneCount(existingBooking)} 堂，${client.name} 而家剩 ${client.remaining} 堂。確定再扣多 1 堂嗎？`,
+                    confirmLabel: '再扣 1 堂',
+                    onConfirm: () => deductLesson(clientId, bookingId, { ...opts, confirmedRepeat: true })
+                });
                 return;
             }
             if (bookingId) {
@@ -2144,16 +2753,17 @@
                 }
             }
             client.remaining -= 1;
-            client.todayDoneCount = (client.todayDoneCount || 0) + 1;
             const svc = getServiceById(client.serviceId);
             activeDeductClientId = client.id;
             activeDeductServiceId = svc.id;
             selectedQuickNote = '';
             isCustomNoteActive = false;
             if (!Array.isArray(client.history)) client.history = [];
-            const entry = { date: `今日 ${_todayMonth + 1}月${_todayDay}日`, note: `完成課堂 · ${svc.name}`, type: 'lesson' };
+            const occurredAt = existingBooking && isISODate(existingBooking.date) ? existingBooking.date : selectedDateISO;
+            const entry = makeHistoryEntry('lesson', `完成課堂 · ${svc.name}`, occurredAt, { serviceId: svc.id, bookingId: bookingId || undefined, delta: -1 });
             client.history.unshift(entry);
             lastDeductAction = { clientId: client.id, bookingId, historyRef: entry };
+            syncTodayDoneCounts();
             saveState();
             renderTodayView(true);
             renderClientsList();
@@ -2165,7 +2775,6 @@
             const client = clients.find(c => c.id === lastDeductAction.clientId);
             if (client) {
                 client.remaining = Math.min(client.total, client.remaining + 1);
-                client.todayDoneCount = Math.max(0, (client.todayDoneCount || 0) - 1);
                 if (lastDeductAction.bookingId) {
                     const b = ensureClientBookings(client).find(x => x.id === lastDeductAction.bookingId);
                     if (b) {
@@ -2216,7 +2825,7 @@
             if (switcher) {
                 switcher.innerHTML = services.map(s => {
                     const active = s.id === activeDeductServiceId;
-                    return `<button type="button" onclick="switchDeductService('${s.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${active ? 'bg-ink text-white' : 'bg-gray-100 text-gray-600'}">${s.name}</button>`;
+                    return `<button type="button" onclick="switchDeductService('${s.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${active ? 'bg-ink text-white' : 'bg-gray-100 text-gray-600'}">${esc(s.name)}</button>`;
                 }).join('');
             }
             const svc = getServiceById(activeDeductServiceId);
@@ -2224,7 +2833,7 @@
             if (chips) {
                 chips.innerHTML = svc.tags.map(tag => {
                     const active = !isCustomNoteActive && selectedQuickNote === tag;
-                    return `<button type="button" onclick="selectQuickChip('${tag}')" class="px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${active ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">${tag}</button>`;
+                    return `<button type="button" onclick="selectQuickChip('${esc(tag)}')" class="px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${active ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">${esc(tag)}</button>`;
                 }).join('') + `<button type="button" onclick="toggleCustomNoteChip()" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-dashed border-gray-300 ${isCustomNoteActive ? 'bg-ink text-white' : 'text-gray-600'}">+ 其他</button>`;
             }
             updateWaPreview(client);
@@ -2314,7 +2923,9 @@
             const pal = getPaletteByColorId(client.tierColorId || svc.colorId);
             document.getElementById('member-pass-card').style.background = pal.gradient;
             document.getElementById('pass-client-name').textContent = client.name;
-            document.getElementById('pass-course-name').textContent = `${svc.name} · ${pal.label.split('（')[0]}`;
+            const editNameEl = document.getElementById('edit-client-name');
+            if (editNameEl) editNameEl.value = client.name || '';
+            document.getElementById('pass-course-name').textContent = `${esc(svc.name)} · ${esc(pal.label.split('（')[0])}`;
             document.getElementById('pass-coach-badge').textContent = userTitle ? `${userName} ${userTitle}` : userName;
             document.getElementById('pass-remaining').textContent = client.remaining;
             document.getElementById('pass-total').textContent = `/ ${client.total} 堂`;
@@ -2323,7 +2934,7 @@
             document.getElementById('detail-edit-panel').classList.add('hidden');
             document.getElementById('detail-delete-client-btn').classList.add('hidden');
             document.getElementById('detail-edit-toggle-btn').textContent = '編輯';
-            document.getElementById('detail-undo-btn').classList.toggle('hidden', !client.todayDoneCount);
+            document.getElementById('detail-undo-btn').classList.toggle('hidden', !getTodayDoneCount(client));
             renderDetailBookings(client);
             renderDetailCourseRecap(client);
             renderDetailTimeline(client);
@@ -2357,7 +2968,7 @@
             if (!listEl) return;
             listEl.innerHTML = bookings.map(b => `
                 <div class="bg-gray-50 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
-                    <span class="font-semibold text-ink tabular-nums">${b.date} · ${b.time}</span>
+                    <span class="font-semibold text-ink tabular-nums">${esc(b.date)} · ${esc(b.time)}</span>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="exportICSForBooking('${client.id}', '${b.id}')" class="text-blue-600 font-semibold">行事曆</button>
                         <button type="button" onclick="deleteBookingItem('${client.id}', '${b.id}')" class="text-gray-400 hover:text-red-500 font-semibold">刪除</button>
@@ -2391,7 +3002,7 @@
                 <div class="flex-1 space-y-1 min-w-0">
                     ${entries.slice(0, 4).map(([label, cnt], i) => `
                     <div class="flex items-center justify-between text-[11px] gap-2">
-                        <span class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full shrink-0" style="background:${colors[i % colors.length]}"></span><span class="truncate text-gray-700">${label}</span></span>
+                        <span class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full shrink-0" style="background:${colors[i % colors.length]}"></span><span class="truncate text-gray-700">${esc(label)}</span></span>
                         <span class="font-bold text-ink tabular-nums shrink-0">${Math.round((cnt / lessons.length) * 100)}%</span>
                     </div>`).join('')}
                 </div>`;
@@ -2411,7 +3022,7 @@
                     return `
                     <div class="flex items-center gap-2">
                         <select id="edit-hist-select-${idx}" class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5 text-xs text-ink">
-                            ${opts.map(o => `<option value="完成課堂 · ${o}" ${item.note.includes(o) ? 'selected' : ''}>${o}</option>`).join('')}
+                            ${opts.map(o => `<option value="完成課堂 · ${esc(o)}" ${item.note.includes(o) ? 'selected' : ''}>${esc(o)}</option>`).join('')}
                         </select>
                         <button type="button" onclick="saveHistoryEdit(${idx})" class="px-2.5 py-1.5 rounded-lg bg-ink text-white text-[11px] font-semibold">儲存</button>
                     </div>`;
@@ -2421,8 +3032,8 @@
                     <div class="flex items-start gap-2.5 min-w-0">
                         <span class="w-2 h-2 rounded-full ${dotColor} mt-1.5 shrink-0"></span>
                         <div class="min-w-0">
-                            <p class="text-xs font-semibold text-ink truncate">${item.note}</p>
-                            <p class="text-[10px] text-gray-400">${item.date}</p>
+                            <p class="text-xs font-semibold text-ink truncate">${esc(item.note)}</p>
+                            <p class="text-[10px] text-gray-400">${esc(item.date)}</p>
                         </div>
                     </div>
                     ${isDetailEditMode ? `<div class="flex items-center gap-2 shrink-0">
@@ -2452,6 +3063,8 @@
             const client = clients.find(c => c.id === activeDetailClientId);
             if (!client) return;
             const removed = client.history.splice(idx, 1)[0];
+            if (removed?.type === 'lesson') client.remaining = Math.min(client.total, client.remaining + 1);
+            syncTodayDoneCounts();
             lastDeletedHistory = { clientId: client.id, index: idx, item: removed };
             saveState();
             renderDetailCourseRecap(client);
@@ -2461,6 +3074,8 @@
                 const c = clients.find(x => x.id === lastDeletedHistory.clientId);
                 if (c) {
                     c.history.splice(lastDeletedHistory.index, 0, lastDeletedHistory.item);
+                    if (lastDeletedHistory.item?.type === 'lesson') c.remaining = Math.max(0, c.remaining - 1);
+                    syncTodayDoneCounts();
                     saveState();
                     renderDetailCourseRecap(c);
                     renderDetailTimeline(c);
@@ -2470,13 +3085,13 @@
         }
         function undoFromDetailModal() {
             const client = clients.find(c => c.id === activeDetailClientId);
-            if (!client || !(client.todayDoneCount > 0)) return;
+            if (!client || !(getTodayDoneCount(client) > 0)) return;
             client.remaining = Math.min(client.total, client.remaining + 1);
-            client.todayDoneCount = Math.max(0, client.todayDoneCount - 1);
             if (Array.isArray(client.history)) {
-                const idx = client.history.findIndex(h => h.type === 'lesson' && (h.date || '').includes('今日'));
+                const idx = client.history.findIndex(h => h.type === 'lesson' && h.occurredAt === TODAY_ISO);
                 if (idx >= 0) client.history.splice(idx, 1);
             }
+            syncTodayDoneCounts();
             const bookings = ensureClientBookings(client);
             let targetBooking = null;
             if (lastDeductAction && lastDeductAction.clientId === client.id && lastDeductAction.bookingId) {
@@ -2537,7 +3152,7 @@
             client.total += addCount;
             client.expiry = newExpiry;
             if (!Array.isArray(client.history)) client.history = [];
-            client.history.unshift({ date: dateLabel, note: `續堂／購買 ${addCount} 堂套票（有效期至 ${newExpiry}）`, type: 'purchase' });
+            client.history.unshift(makeHistoryEntry('purchase', `續堂／購買 ${addCount} 堂套票（有效期至 ${newExpiry}）`, buyDateISO, { delta: addCount }));
             saveState();
             closeRenewModal();
             renderTodayView(true);
@@ -2548,14 +3163,20 @@
         function copyClientLink() {
             const client = clients.find(c => c.id === activeDetailClientId);
             if (!client) return;
-            const url = `https://coachpass.app/p/${client.id}`;
-            const ta = document.createElement('textarea');
-            ta.value = url;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showToast('已複製專屬查詢連結', '🔗');
+            const svc = getServiceById(client.serviceId);
+            const coach = userTitle ? `${userName} ${userTitle}` : userName;
+            const summary = `${client.name} · ${svc.name}\n套票剩餘：${client.remaining} / ${client.total} 堂\n有效期至：${client.expiry || '-'}\n— ${coach}（CoachPass）`;
+            const done = () => showToast('已複製學員摘要，可貼上 WhatsApp', '🔗');
+            if (navigator.clipboard?.writeText) navigator.clipboard.writeText(summary).then(done).catch(() => showToast('複製失敗，請重試', '⚠️'));
+            else {
+                const ta = document.createElement('textarea');
+                ta.value = summary;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                done();
+            }
         }
         function toggleClientPreviewMode() {
             isClientPreviewMode = !isClientPreviewMode;
@@ -2564,10 +3185,10 @@
         }
         function syncServiceSelect() {
             const sel = document.getElementById('new-client-service');
-            if (sel) sel.innerHTML = services.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            if (sel) sel.innerHTML = services.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
         }
         function syncMemberTierSelects() {
-            const html = memberTiers.map(t => `<option value="${t.id}">${t.label}</option>`).join('');
+            const html = memberTiers.map(t => `<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');
             const s1 = document.getElementById('new-client-tier');
             const s2 = document.getElementById('edit-client-tier');
             if (s1) s1.innerHTML = html;
@@ -2579,8 +3200,8 @@
             el.innerHTML = services.map((s, idx) => `
                 <div class="bg-gray-50 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                        <p class="text-xs font-bold text-ink truncate">${s.name}</p>
-                        <p class="text-[10px] text-gray-400 truncate">${s.tags.join(' · ')}</p>
+                        <p class="text-xs font-bold text-ink truncate">${esc(s.name)}</p>
+                        <p class="text-[10px] text-gray-400 truncate">${esc(s.tags.join(' · '))}</p>
                     </div>
                     ${services.length > 1 ? `<button type="button" onclick="deleteService(${idx})" class="text-[11px] text-gray-400 hover:text-red-500 font-semibold shrink-0">刪除</button>` : ''}
                 </div>`).join('');
@@ -2632,7 +3253,7 @@
                 <div class="bg-gray-50 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span class="w-4 h-4 rounded-full shrink-0" style="background:${t.gradient}"></span>
-                        <span class="text-xs font-semibold text-ink truncate">${t.label}</span>
+                        <span class="text-xs font-semibold text-ink truncate">${esc(t.label)}</span>
                     </div>
                     ${memberTiers.length > 1 ? `<button type="button" onclick="deleteMemberTier(${idx})" class="text-[11px] text-gray-400 hover:text-red-500 font-semibold shrink-0">刪除</button>` : ''}
                 </div>`).join('');
@@ -2689,7 +3310,7 @@
         }
         function shiftStatsYear(delta) {
             const next = statsYear + delta;
-            if (next < 2026 || next > 2028) return;
+            if (next < 2020 || next > _todayYear + 1) return;
             statsYear = next;
             document.getElementById('stats-year-label').textContent = statsYear;
             renderMonthlyChart();
@@ -2697,13 +3318,30 @@
         function renderMonthlyChart() {
             const chartEl = document.getElementById('monthly-chart');
             if (!chartEl) return;
-            const monthTotal = statsYear === _todayYear ? getCurrentMonthTotal() : 0;
-            const all12 = statsYear === _todayYear ? (isDemoMode ? [...baseYearMonthlyCounts, monthTotal] : [0,0,0,0,0,0,0,0,0,0,0,monthTotal]) : new Array(12).fill(0);
-            const data = chartRange === '5m' ? all12.slice(7).map((v, i) => ({ m: `${i + 8}月`, v })) : all12.map((v, i) => ({ m: `${i + 1}月`, v }));
+            let periods;
+            if (chartRange === '5m') {
+                periods = [];
+                for (let i = 4; i >= 0; i--) {
+                    const d = new Date(_todayYear, _todayMonth - i, 1);
+                    periods.push({ year: d.getFullYear(), month: d.getMonth(), m: `${d.getMonth() + 1}月` });
+                }
+            } else {
+                periods = Array.from({ length: 12 }, (_, month) => ({ year: statsYear, month, m: `${month + 1}月` }));
+            }
+            const data = periods.map(p => ({ ...p, v: monthLessonTotal(p.year, p.month) }));
             const maxV = Math.max(10, ...data.map(d => d.v));
-            document.getElementById('stats-chart-total').textContent = monthTotal;
+            document.getElementById('stats-chart-total').textContent = data.reduce((sum, d) => sum + d.v, 0);
             const badge = document.getElementById('stats-trend-badge');
-            if (badge) badge.textContent = (statsYear === _todayYear && isDemoMode) ? `↗ 較上月 +${(((monthTotal - 44) / 44) * 100).toFixed(1)}%` : `${statsYear} 年度累計`;
+            if (badge) {
+                if (isDemoMode) badge.textContent = '示範數據';
+                else if (chartRange === '1y') badge.textContent = `${statsYear} 年度累計`;
+                else {
+                    const prev = new Date(_todayYear, _todayMonth - 1, 1);
+                    const prevTotal = monthLessonTotal(prev.getFullYear(), prev.getMonth());
+                    const curTotal = getCurrentMonthTotal();
+                    badge.textContent = prevTotal > 0 ? `較上月 ${curTotal >= prevTotal ? '+' : ''}${(((curTotal - prevTotal) / prevTotal) * 100).toFixed(1)}%` : '近 5 個月累計';
+                }
+            }
             chartEl.innerHTML = data.map((d, idx) => {
                 const h = Math.max(4, Math.round((d.v / maxV) * 84));
                 const isLast = idx === data.length - 1;
@@ -2711,7 +3349,7 @@
                 <div class="flex-1 min-w-[26px] flex flex-col items-center gap-1.5">
                     <span class="text-[10px] font-semibold tabular-nums ${isLast ? 'text-ink' : 'text-gray-400'}">${d.v}</span>
                     <div class="w-full max-w-[28px] rounded-lg transition-all ${isLast ? 'bg-ink' : 'bg-gray-200'}" style="height:${h}px"></div>
-                    <span class="text-[10px] text-gray-400">${d.m}</span>
+                    <span class="text-[10px] text-gray-400">${esc(d.m)}</span>
                 </div>`;
             }).join('');
         }
@@ -2723,7 +3361,7 @@
                 sel.innerHTML = clients.map(c => {
                     const bookedCount = ensureClientBookings(c).length;
                     const warn = bookedCount >= c.remaining ? ' ⚠️' : '';
-                    return `<option value="${c.id}">${c.name}（剩 ${c.remaining} 堂 · 已約 ${bookedCount} 堂）${warn}</option>`;
+                    return `<option value="${esc(c.id)}">${esc(c.name)}（剩 ${c.remaining} 堂 · 已約 ${bookedCount} 堂）${warn}</option>`;
                 }).join('');
             }
             document.getElementById('book-existing-date').value = selectedDateISO;
@@ -2755,6 +3393,10 @@
             addModalMode = mode;
             document.getElementById('add-existing-fields').classList.toggle('hidden', mode !== 'existing');
             document.getElementById('add-new-fields').classList.toggle('hidden', mode !== 'new');
+            const incoming = document.getElementById(mode === 'existing' ? 'add-existing-fields' : 'add-new-fields');
+            if (incoming) { incoming.classList.remove('cp-mode-enter'); void incoming.offsetWidth; incoming.classList.add('cp-mode-enter'); }
+            const scroller = document.getElementById('add-client-scroll');
+            if (scroller) scroller.scrollTop = 0;
             document.getElementById('add-mode-existing-btn').className = mode === 'existing' ? 'py-1.5 rounded-xl text-xs font-semibold bg-white text-ink shadow-sm transition-all' : `py-1.5 rounded-xl text-xs font-semibold text-gray-500 transition-all ${clients.length === 0 ? 'opacity-40 cursor-not-allowed' : ''}`;
             document.getElementById('add-mode-new-btn').className = mode === 'new' ? 'py-1.5 rounded-xl text-xs font-semibold bg-white text-ink shadow-sm transition-all' : 'py-1.5 rounded-xl text-xs font-semibold text-gray-500 transition-all';
             document.getElementById('add-modal-submit-btn').textContent = mode === 'existing' ? '確認安排預約' : '確認新增學員';
@@ -2773,11 +3415,13 @@
                 if (!c) return showToast('請先建立新學員', '⚠️');
                 const date = document.getElementById('book-existing-date').value || selectedDateISO;
                 const time = document.getElementById('book-existing-time').value || '19:00';
-                ensureClientBookings(c).push({ id: 'b_' + Date.now(), date, time, done: false });
-                saveState();
-                closeAddClientModal();
-                renderTodayView(true);
-                showToast(`已為 ${c.name} 安排預約`, '✓');
+                confirmBookingAfterExpiry(c, date, () => {
+                    ensureClientBookings(c).push({ id: 'b_' + Date.now(), date, time, done: false });
+                    saveState();
+                    closeAddClientModal();
+                    renderTodayView(true);
+                    showToast(`已為 ${c.name} 安排預約`, '✓');
+                });
                 return;
             }
             const nameEl = document.getElementById('new-client-name');
@@ -2800,7 +3444,7 @@
                 id: 'c' + Date.now(), name, phone, serviceId: svc.id, course: svc.name, tierColorId,
                 nextDate: date, time, bookings: [{ id: 'b_' + Date.now(), date, time, done: false }],
                 total, remaining: total, expiry, todayBooked: date === TODAY_ISO, todayDoneCount: 0,
-                history: [{ date: `今日 ${_todayMonth + 1}月${_todayDay}日`, note: `購買 ${total} 堂套票`, type: 'purchase' }]
+                history: [makeHistoryEntry('purchase', `購買 ${total} 堂套票`, TODAY_ISO, { delta: total })]
             });
             nameEl.value = '';
             saveState();
@@ -2857,17 +3501,21 @@
             if (!client) return;
             const date = document.getElementById('tp-date-input').value || selectedDateISO;
             const time = document.getElementById('tp-input').value || '19:00';
-            if (isCreatingNewBooking) {
-                ensureClientBookings(client).push({ id: 'b_' + Date.now(), date, time, done: false });
-            } else {
-                const b = ensureClientBookings(client).find(x => x.id === activeTimePickerBookingId);
-                if (b) { b.date = date; b.time = time; }
-            }
-            saveState();
-            closeTimePicker();
-            renderTodayView(true);
-            if (activeDetailClientId === client.id) renderDetailBookings(client);
-            showToast('已儲存預約時間', '✓');
+            const finishSave = () => {
+                if (isCreatingNewBooking) {
+                    ensureClientBookings(client).push({ id: 'b_' + Date.now(), date, time, done: false });
+                } else {
+                    const b = ensureClientBookings(client).find(x => x.id === activeTimePickerBookingId);
+                    if (b) { b.date = date; b.time = time; }
+                }
+                saveState();
+                closeTimePicker();
+                renderTodayView(true);
+                if (activeDetailClientId === client.id) renderDetailBookings(client);
+                showToast('已儲存預約時間', '✓');
+            };
+            if (isCreatingNewBooking) confirmBookingAfterExpiry(client, date, finishSave);
+            else finishSave();
         }
         function exportICS(item) {
             const [y, m, d] = (item.nextDate || TODAY_ISO).split('-');
@@ -2893,9 +3541,90 @@
             const b = ensureClientBookings(client)[0] || { date: selectedDateISO, time: '19:00' };
             exportICS({ ...client, nextDate: b.date, time: b.time });
         }
+        const APP_VERSION = 'v2.6';
+        // 試用回饋接收端點（Google Apps Script / Formspree 等 POST URL）；未填之前意見只會存喺本機 outbox
+        const FEEDBACK_ENDPOINT = '';
+        const LAST_BACKUP_KEY = 'coachpass_last_backup_at';
+        const BACKUP_SNOOZE_KEY = 'coachpass_backup_snooze_until';
+        function backupReminderDue(lastBackupAt, snoozeUntil, now, hasRealData) {
+            if (!hasRealData) return false;
+            if (snoozeUntil && now < snoozeUntil) return false;
+            if (!lastBackupAt) return true;
+            return (now - lastBackupAt) > 7 * 86400000;
+        }
+        function updateBackupReminder() {
+            const banner = document.getElementById('backup-reminder-banner');
+            const last = Number(localStorage.getItem(LAST_BACKUP_KEY)) || 0;
+            const snooze = Number(localStorage.getItem(BACKUP_SNOOZE_KEY)) || 0;
+            const hasRealData = !isDemoMode && Array.isArray(clients) && clients.length > 0;
+            if (banner) banner.classList.toggle('hidden', !backupReminderDue(last, snooze, Date.now(), hasRealData));
+            const label = document.getElementById('last-backup-label');
+            if (label) label.textContent = last ? `上次備份：${new Date(last).toLocaleDateString('zh-HK')}` : '上次備份：未曾匯出';
+        }
+        function snoozeBackupReminder() {
+            try { localStorage.setItem(BACKUP_SNOOZE_KEY, String(Date.now() + 3 * 86400000)); } catch (_) {}
+            updateBackupReminder();
+        }
+        function sendFeedback() {
+            const modal = document.getElementById('feedback-modal');
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.querySelector('.bottom-sheet-backdrop').classList.remove('opacity-0');
+                modal.querySelector('.bottom-sheet-panel').classList.remove('translate-y-full');
+            });
+        }
+        function closeFeedback() {
+            const modal = document.getElementById('feedback-modal');
+            modal.querySelector('.bottom-sheet-backdrop').classList.add('opacity-0');
+            modal.querySelector('.bottom-sheet-panel').classList.add('translate-y-full');
+            setTimeout(() => modal.classList.add('hidden'), 260);
+        }
+        async function submitFeedback() {
+            const msgEl = document.getElementById('feedback-message');
+            const contactEl = document.getElementById('feedback-contact');
+            const btn = document.getElementById('feedback-submit-btn');
+            const message = (msgEl.value || '').trim();
+            if (!message) { showToast('寫少少意見先啦', '⚠️'); msgEl.focus(); return; }
+            const payload = {
+                message,
+                contact: (contactEl.value || '').trim(),
+                coach: userName || '',
+                version: APP_VERSION,
+                sentAt: new Date().toISOString()
+            };
+            btn.disabled = true;
+            btn.textContent = '傳送中…';
+            try {
+                if (!FEEDBACK_ENDPOINT) {
+                    const outbox = JSON.parse(localStorage.getItem('coachpass_feedback_outbox') || '[]');
+                    outbox.push(payload);
+                    localStorage.setItem('coachpass_feedback_outbox', JSON.stringify(outbox));
+                    showToast('已儲存意見（接收端未接駁）', '✓');
+                } else {
+                    const res = await fetch(FEEDBACK_ENDPOINT, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error('feedback failed: ' + res.status);
+                    showToast('多謝你嘅意見，已傳送', '✓');
+                }
+                msgEl.value = '';
+                contactEl.value = '';
+                closeFeedback();
+            } catch (e) {
+                showToast('傳送失敗，請檢查網絡再試', '⚠️');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '傳送意見';
+            }
+        }
         function exportBackupJSON() {
             try {
-                const raw = (typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null) || JSON.stringify({
+                saveState();
+                const stored = (typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null);
+                const raw = stored || JSON.stringify({
+                    version: 2, exportedAt: new Date().toISOString(),
                     profile: { userName, userTitle, currentRoleId, customRoleLabel, currentTheme },
                     hasCompletedOnboarding, isDemoMode, services, clients, memberTiers
                 });
@@ -2904,6 +3633,8 @@
                 a.href = URL.createObjectURL(blob);
                 a.download = `coachpass-backup-${TODAY_ISO}.json`;
                 a.click();
+                try { localStorage.setItem(LAST_BACKUP_KEY, String(Date.now())); } catch (_) {}
+                updateBackupReminder();
                 showToast('已匯出備份檔 (.json)', '✓');
             } catch (e) { showToast('匯出失敗，請重試', '⚠️'); }
         }
@@ -2913,7 +3644,10 @@
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
-                    const parsed = JSON.parse(e.target.result);
+                    const parsed = sanitizeStateData(JSON.parse(e.target.result));
+                    if (!Array.isArray(parsed.clients) || !Array.isArray(parsed.services)) throw new Error('missing clients/services');
+                    const previous = localStorage.getItem(STORAGE_KEY);
+                    if (previous) localStorage.setItem(STORAGE_KEY + '_before_import', previous);
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
                     loadState();
                     setTheme(currentTheme);
@@ -2956,13 +3690,11 @@
             renderFullCalendar();
         }
         function jumpToTodayCalendar() {
-            selectedDateISO = TODAY_ISO;
             const [y, m] = TODAY_ISO.split('-').map(Number);
             calViewYear = y;
             calViewMonth = m - 1;
             renderFullCalendar();
-            renderTodayView(true);
-            slideCalendarStripToDate(TODAY_ISO, 320);
+            selectCalendarDate(TODAY_ISO);
         }
         function renderFullCalendar() {
             document.getElementById('fc-month-title').textContent = `${calViewYear}年 ${calViewMonth + 1}月`;
@@ -2979,7 +3711,10 @@
             }
             if (grid) grid.innerHTML = html;
         }
+        let _appInitialized = false;
         function initApp() {
+            if (_appInitialized) return;
+            _appInitialized = true;
             try { loadState(); } catch (e) { console.warn('loadState skipped:', e); }
             try {
                 setTheme(currentTheme);
@@ -3014,6 +3749,7 @@
                 { id: 'time-picker-modal', close: closeTimePicker },
                 { id: 'add-service-modal', close: closeAddServiceModal },
                 { id: 'full-calendar-modal', close: closeFullCalendar },
+                { id: 'feedback-modal', close: closeFeedback },
                 { id: 'renew-modal', close: closeRenewModal }
             ];
             sheets.forEach(({ id, close }) => {
@@ -3026,23 +3762,58 @@
                     grabber.className = 'sheet-grabber w-9 h-1 bg-gray-300 rounded-full mx-auto mt-2.5 mb-1 shrink-0 cursor-grab';
                     panel.insertBefore(grabber, panel.firstChild);
                 }
-                let startY = 0, dragging = false;
-                const handleStart = (y) => { startY = y; dragging = true; panel.style.transition = 'none'; };
-                const handleMove = (y) => { if (!dragging) return; const dy = y - startY; if (dy > 0) panel.style.transform = `translateY(${dy}px)`; };
-                const handleEnd = (y) => { if (!dragging) return; dragging = false; panel.style.transition = ''; panel.style.transform = ''; if (y - startY > 75) close(); };
-                panel.addEventListener('touchstart', (e) => { if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(e.target.tagName)) return; handleStart(e.touches[0].clientY); }, { passive: true });
-                panel.addEventListener('touchmove', (e) => handleMove(e.touches[0].clientY), { passive: true });
-                panel.addEventListener('touchend', (e) => handleEnd(e.changedTouches[0].clientY));
-                const grabberEl = panel.querySelector('.sheet-grabber');
-                if (grabberEl) {
-                    grabberEl.addEventListener('mousedown', (e) => {
-                        handleStart(e.clientY);
-                        const onMove = (ev) => handleMove(ev.clientY);
-                        const onUp = (ev) => { handleEnd(ev.clientY); window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
-                        window.addEventListener('mousemove', onMove);
-                        window.addEventListener('mouseup', onUp);
-                    });
-                }
+                if (panel.dataset.swipeReady) return;
+                panel.dataset.swipeReady = '1';
+                let startX = 0, startY = 0, dragging = false, tracking = false, activePointerId = null;
+                const scrollableAncestor = (el) => {
+                    let node = el;
+                    while (node && node !== panel) {
+                        if (node.scrollHeight > node.clientHeight + 4 && node.scrollTop > 0) return true;
+                        node = node.parentElement;
+                    }
+                    return false;
+                };
+                panel.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+                    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+                    if (scrollableAncestor(e.target)) return;
+                    tracking = true; dragging = false;
+                    activePointerId = e.pointerId;
+                    startX = e.clientX; startY = e.clientY;
+                });
+                panel.addEventListener('pointermove', (e) => {
+                    if (!tracking || e.pointerId !== activePointerId) return;
+                    const dx = e.clientX - startX;
+                    const dy = e.clientY - startY;
+                    if (!dragging) {
+                        if (dy > 10 && dy > Math.abs(dx) * 1.2) {
+                            dragging = true;
+                            panel.style.transition = 'none';
+                            try { panel.setPointerCapture(e.pointerId); } catch (_) {}
+                        } else if (Math.abs(dx) > 14 || dy < -14) {
+                            tracking = false;
+                            return;
+                        } else return;
+                    }
+                    e.preventDefault();
+                    panel.style.transform = `translateY(${Math.max(0, dy)}px)`;
+                });
+                const finishSwipe = (e) => {
+                    if (!tracking || (e && e.pointerId !== activePointerId)) return;
+                    const dy = e ? e.clientY - startY : 0;
+                    const wasDragging = dragging;
+                    tracking = false; dragging = false; activePointerId = null;
+                    panel.style.transition = '';
+                    panel.style.transform = '';
+                    if (wasDragging) {
+                        const suppress = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+                        panel.addEventListener('click', suppress, { capture: true, once: true });
+                        setTimeout(() => panel.removeEventListener('click', suppress, { capture: true }), 250);
+                        if (dy > 75) close();
+                    }
+                };
+                panel.addEventListener('pointerup', finishSwipe);
+                panel.addEventListener('pointercancel', finishSwipe);
             });
         }
     </script>
