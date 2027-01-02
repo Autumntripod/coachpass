@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CoachPass v2.6</title>
+    <title>CoachPass v2.6.7</title>
     <meta name="application-name" content="CoachPass">
     <meta name="apple-mobile-web-app-title" content="CoachPass">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -482,6 +482,59 @@ svg{display:block;vertical-align:middle}
             border: 1px solid rgba(255, 255, 255, 0.14);
             box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
         }
+        .invisible { visibility: hidden; }
+        /* 補齊內嵌 CSS 缺失嘅 utility（2027-01-02 class audit） */
+        .pt-3 { padding-top: 0.75rem; }
+        .text-gray-300 { color: #d1d5db; }
+        .text-emerald-800 { color: #065f46; }
+        .text-emerald-900 { color: #064e3b; }
+        .border-emerald-200\/80 { border-color: rgba(167, 243, 208, 0.8); }
+        .bg-white\/70 { background-color: rgba(255, 255, 255, 0.7); }
+        .placeholder\:text-gray-400::placeholder { color: #9ca3af; }
+        .hover\:bg-gray-50:hover { background-color: #f9fafb; }
+        .hover\:bg-gray-100:hover { background-color: #f3f4f6; }
+        .hover\:bg-gray-200:hover { background-color: #e5e7eb; }
+        .hover\:bg-gray-800:hover { background-color: #1f2937; }
+        .hover\:bg-blue-100:hover { background-color: #dbeafe; }
+        .hover\:bg-emerald-100:hover { background-color: #d1fae5; }
+        .hover\:bg-emerald-700:hover { background-color: #047857; }
+        .hover\:bg-red-100:hover { background-color: #fee2e2; }
+        .hover\:bg-red-600:hover { background-color: #dc2626; }
+        .hover\:bg-white:hover { background-color: #ffffff; }
+        .hover\:bg-white\/25:hover { background-color: rgba(255, 255, 255, 0.25); }
+        .hover\:text-ink:hover { color: #111827; }
+        .hover\:text-gray-500:hover { color: #6b7280; }
+        .hover\:text-gray-700:hover { color: #374151; }
+        .hover\:text-blue-700:hover { color: #1d4ed8; }
+        .hover\:text-blue-900:hover { color: #1e3a8a; }
+        .hover\:text-red-500:hover { color: #ef4444; }
+        .active\:scale-95:active { transform: scale(0.95); }
+        .active\:scale-\[0\.98\]:active { transform: scale(0.98); }
+        .active\:scale-\[0\.99\]:active { transform: scale(0.99); }
+        .focus\:outline-none:focus { outline: none; }
+        .focus\:ring-2:focus { box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.1); }
+        .focus\:ring-ink\/10:focus { box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.1); }
+        /* 新手導覽：提示框由大縮細、重覆框住要撳嘅目標 */
+        #spotlight-hole.spotlight-pulse {
+            border: 2px solid rgba(10, 132, 255, 0.9);
+        }
+        #spotlight-hole.spotlight-pulse::before,
+        #spotlight-hole.spotlight-pulse::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border: 2.5px solid rgba(10, 132, 255, 0.95);
+            border-radius: inherit;
+            pointer-events: none;
+            animation: coachpassSpotContract 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        #spotlight-hole.spotlight-pulse::after { animation-delay: 0.75s; }
+        @keyframes coachpassSpotContract {
+            0% { transform: scale(1.38); opacity: 0; }
+            22% { opacity: 0.95; }
+            68% { transform: scale(1.01); opacity: 0.95; }
+            82%, 100% { transform: scale(1); opacity: 0; }
+        }
         @keyframes cpModeEnter {
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
@@ -741,8 +794,8 @@ svg{display:block;vertical-align:middle}
                 </button>
 
                 <div id="backup-reminder-banner" class="hidden w-full bg-emerald-50 border border-emerald-200/80 rounded-2xl px-4 py-3 space-y-2">
-                    <p class="text-xs font-semibold text-emerald-900">記得匯出備份</p>
-                    <p id="backup-reminder-text" class="text-[11px] leading-relaxed text-emerald-800">試用版資料只存喺呢部機。匯出備份檔保存好，換機或清瀏覽器紀錄都還原到。</p>
+                    <p class="text-xs font-semibold text-emerald-900">備份提醒</p>
+                    <p id="backup-reminder-text" class="text-[11px] leading-relaxed text-emerald-800">試用版資料僅儲存於此裝置。請匯出備份保存，更換裝置或清除瀏覽器紀錄後仍可還原。</p>
                     <div class="flex gap-2">
                         <button type="button" onclick="exportBackupJSON()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 rounded-xl transition-colors">匯出備份</button>
                         <button type="button" onclick="snoozeBackupReminder()" class="px-3 bg-white/70 hover:bg-white text-emerald-800 text-xs font-semibold py-2 rounded-xl transition-colors">稍後再提</button>
@@ -828,7 +881,7 @@ svg{display:block;vertical-align:middle}
                             <button onclick="openResetRoleWarning()" class="text-xs font-semibold text-blue-600 hover:text-blue-700">重選導師角色</button>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between pt-2 border-t border-gray-100">
+                    <div id="developer-tools-row" class="hidden items-center justify-between pt-2 border-t border-gray-100">
                         <div class="min-w-0 pr-2">
                             <p class="text-xs font-bold text-ink">Demo 錄屏模式</p>
                             <p class="text-[11px] text-gray-400">開啟點擊光圈特效並隱藏藍色示範提示</p>
@@ -909,7 +962,7 @@ svg{display:block;vertical-align:middle}
                 <div class="bg-white rounded-2xl p-4 shadow-card border border-gray-100 space-y-3">
                     <div>
                         <h3 class="text-sm font-bold text-ink">資料備份與還原</h3>
-                        <p class="text-[11px] leading-relaxed text-gray-500">試用版資料只存喺你部機，唔會上傳。換機、清瀏覽器紀錄之前，記得先匯出備份。</p>
+                        <p class="text-[11px] leading-relaxed text-gray-500">試用版資料僅儲存於此裝置，不會上傳。更換裝置或清除瀏覽器紀錄前，請先匯出備份。</p>
                         <p id="last-backup-label" class="text-[11px] font-medium text-gray-400 mt-1.5">上次備份：未曾匯出</p>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5">
@@ -920,8 +973,8 @@ svg{display:block;vertical-align:middle}
                         </label>
                     </div>
                 </div>
-                <button type="button" onclick="sendFeedback()" class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/70 text-xs font-semibold py-3 rounded-2xl transition-colors">俾意見（試用回饋）</button>
-                <p class="text-center text-[10px] text-gray-400">CoachPass v2.6 · 試用版</p>
+                <button type="button" onclick="sendFeedback()" class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/70 text-xs font-semibold py-3 rounded-2xl transition-colors">意見回饋（試用版）</button>
+                <button type="button" onclick="handleVersionTap()" onpointerdown="versionPressStart()" onpointerup="versionPressEnd()" onpointerleave="versionPressEnd()" oncontextmenu="return false" style="touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;" class="w-full text-center text-[10px] text-gray-400 py-1">CoachPass v2.6.7 · 試用版</button>
             </section>
         </main>
 
@@ -1064,6 +1117,7 @@ svg{display:block;vertical-align:middle}
                                 <input id="edit-client-total" type="number" min="1" class="w-full min-w-0 bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm text-ink tabular-nums focus:outline-none">
                             </div>
                         </div>
+                        <p class="text-[11px] leading-relaxed text-amber-700">修改堂數會在紀錄中留下「手動修正」，不會視為購買。續堂請使用「續堂」功能，以保留購買紀錄。</p>
                         <div class="space-y-1 min-w-0">
                             <label class="text-[11px] font-semibold text-gray-500">套票有效期</label>
                             <input id="edit-client-expiry" type="date" class="w-full min-w-0 bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm text-ink focus:outline-none">
@@ -1359,7 +1413,7 @@ svg{display:block;vertical-align:middle}
                 <div class="sheet-grabber" style="width:36px;height:4px;background:#d1d5db;border-radius:9999px;margin:10px auto 4px;flex-shrink:0"></div>
                 <div class="flex items-center justify-between">
                     <div>
-                        <h3 class="text-base font-bold text-ink">俾意見</h3>
+                        <h3 class="text-base font-bold text-ink">意見回饋</h3>
                         <p class="text-xs text-gray-500 mt-0.5">唔順嘅地方、想要嘅功能，寫低傳俾我哋就得</p>
                     </div>
                     <button type="button" onclick="closeFeedback()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center hover:bg-gray-200">
@@ -1427,17 +1481,17 @@ svg{display:block;vertical-align:middle}
             </svg>
             <div id="spotlight-hole" class="absolute rounded-2xl pointer-events-none"></div>
             <button id="spotlight-click-target" type="button" onclick="nextSpotlightStep()" class="hidden absolute rounded-2xl bg-transparent cursor-pointer z-[61]" aria-label="點擊前往下一步"></button>
-            <div id="spotlight-card" class="absolute left-4 right-4 bg-white rounded-3xl p-5 shadow-2xl space-y-3 z-[62]" style="transition: top 0.62s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);">
+            <div id="spotlight-card" class="absolute left-4 right-4 bg-white rounded-3xl p-5 shadow-2xl z-[62] flex flex-col" style="bottom: 84px; height: 176px; transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);">
                 <div class="flex items-center justify-between">
                     <span id="spotlight-step-badge" class="inline-flex items-center bg-ink text-white text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums">1 / 9</span>
                     <button type="button" onclick="endSpotlightTour()" class="text-xs font-semibold text-gray-400 hover:text-ink">跳過導覽</button>
                 </div>
-                <div>
+                <div class="flex-1 pt-3">
                     <h4 id="spotlight-title" class="text-base font-bold text-ink">工作室概覽</h4>
                     <p id="spotlight-desc" class="text-xs text-gray-500 mt-1 leading-relaxed"></p>
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-1">
-                    <button id="spotlight-prev-btn" type="button" onclick="prevSpotlightStep()" class="hidden px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700 transition-colors">上一步</button>
+                    <button id="spotlight-prev-btn" type="button" onclick="prevSpotlightStep()" class="invisible px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700 transition-colors">上一步</button>
                     <button id="spotlight-next-btn" type="button" onclick="nextSpotlightStep()" class="px-5 py-2 rounded-xl bg-ink hover:bg-gray-800 text-white text-xs font-semibold transition-colors">下一步</button>
                 </div>
             </div>
@@ -1599,11 +1653,20 @@ svg{display:block;vertical-align:middle}
             genericConfirmCancelCallback = null;
             if (typeof cb === 'function') cb();
         }
+        function confirmPastDateBooking(dateISO, onOk) {
+            if (!isISODate(dateISO) || dateISO >= TODAY_ISO) { onOk(); return; }
+            openGenericConfirm({
+                title: '所選日期已過去',
+                desc: `${dateISO} 為過去日期。是否補記之前的課堂？`,
+                confirmLabel: '補記預約',
+                onConfirm: onOk
+            });
+        }
         function confirmBookingAfterExpiry(client, dateISO, onOk) {
             if (!client || !isISODate(client.expiry) || !isISODate(dateISO) || dateISO <= client.expiry) { onOk(); return; }
             openGenericConfirm({
                 title: '預約日期已過期',
-                desc: `${client.name} 嘅套票有效期至 ${client.expiry}，呢個預約日期（${dateISO}）已過期。仍然要安排嗎？`,
+                desc: `${client.name} 的套票有效期至 ${client.expiry}，預約日期（${dateISO}）已超出有效期。仍然安排嗎？`,
                 confirmLabel: '仍然安排',
                 onConfirm: onOk
             });
@@ -1806,12 +1869,12 @@ svg{display:block;vertical-align:middle}
         const SPOTLIGHT_STEPS = [
             { tab: 'today', selector: '#home-overview-group', padCard: false, title: '工作室概覽', desc: '一眼睇晒你嘅角色、今日預約同本月總堂數，數據會即時更新。' },
             { tab: 'today', selector: '#week-calendar-strip', padParent: true, title: '日程與月曆', desc: '點選任何一日即可切換當日名單；按右邊「月曆」可自由安排其他月份。' },
-            { tab: 'today', selector: '#today-list', maxItems: 2, padCard: false, title: '一撳「-1」扣堂', desc: '上完堂點右側「-1」即扣堂；點時間可改期。' },
+            { tab: 'today', selector: '#today-list', maxItems: 1, padCard: false, title: '一撳「-1」扣堂', desc: '上完堂點右側「-1」即扣堂；點時間可改期。' },
             { tab: 'today', selector: 'nav', padCard: false, title: '三大核心分頁', desc: '底部可隨時喺「今日」、「學員」同「管理」之間切換。' },
-            { tab: 'today', selector: '.nav-btn[data-tab="clients"]', padX: 16, padY: 8, allowClickNext: true, title: '前往「學員」分頁', desc: '按一下「學員」分頁（或撳下一步），睇點樣新增學員同管理套票。' },
+            { tab: 'today', selector: '.nav-btn[data-tab="clients"]', padX: 16, padY: 8, allowClickNext: true, title: '前往「學員」分頁', desc: '撳一下底部閃緊嘅「學員」分頁，睇點樣新增學員同管理套票。' },
             { tab: 'clients', selector: '#clients-add-btn', padX: 10, padY: 10, title: '新增學員', desc: '按右上角「+」可一鍵建立新學員或為現有學員安排預約。' },
-            { tab: 'clients', selector: '.nav-btn[data-tab="stats"]', padX: 16, padY: 8, allowClickNext: true, title: '前往「管理」分頁', desc: '按一下「管理」分頁（或撳下一步），睇統計圖表同自訂設定。' },
-            { tab: 'stats', selector: '#settings-services-card', includeNext: true, scrollAlign: 'center', title: '課程與會員等級', desc: '呢度可自訂課程項目、快速標籤，同埋 Member Pass 嘅會員等級與配色。' },
+            { tab: 'clients', selector: '.nav-btn[data-tab="stats"]', padX: 16, padY: 8, allowClickNext: true, title: '前往「管理」分頁', desc: '撳一下底部閃緊嘅「管理」分頁，睇統計圖表同自訂設定。' },
+            { tab: 'stats', selector: '#settings-services-card', capHeight: 230, scrollAlign: 'start', title: '課程與會員等級', desc: '呢度可自訂課程項目、快速標籤，同埋 Member Pass 嘅會員等級與配色。' },
             { tab: 'stats', selector: '#replay-tour-btn', padX: 10, padY: 6, scrollTopZero: true, title: '隨時重溫教學', desc: '日後想再睇一次呢個導覽，隨時撳呢個「重溫教學」按鈕就得！' }
         ];
 
@@ -1835,6 +1898,8 @@ svg{display:block;vertical-align:middle}
         }
         function endSpotlightTour() {
             const overlay = document.getElementById('spotlight-overlay');
+            const hole = document.getElementById('spotlight-hole');
+            if (hole) hole.classList.remove('spotlight-pulse');
             if (!overlay) return;
             overlay.classList.add('opacity-0');
             setTimeout(() => overlay.classList.add('hidden'), 320);
@@ -1933,7 +1998,10 @@ svg{display:block;vertical-align:middle}
                 const top = Math.max(8, r.top - (shellRect.top + borderTop) - padY);
                 const left = Math.max(8, r.left - (shellRect.left + borderLeft) - padX);
                 const width = Math.min(innerW - 16, r.width + padX * 2);
-                const height = step.includeNext ? Math.min(r.height + padY * 2, innerH - 88 - top) : (r.height + padY * 2);
+                let height = r.height + padY * 2;
+                if (step.capHeight) height = Math.min(height, step.capHeight);
+                const cardTopLimit = innerH - 84 - 176 - 12;
+                if (top < cardTopLimit) height = Math.min(height, Math.max(56, cardTopLimit - top));
 
                 animateSpotTo({ top, left, width, height });
 
@@ -1954,19 +2022,17 @@ svg{display:block;vertical-align:middle}
                 document.getElementById('spotlight-title').textContent = step.title;
                 document.getElementById('spotlight-desc').textContent = step.desc;
                 const prevBtn = document.getElementById('spotlight-prev-btn');
-                if (prevBtn) prevBtn.classList.toggle('hidden', spotlightStepIndex === 0);
-                document.getElementById('spotlight-next-btn').textContent = spotlightStepIndex === SPOTLIGHT_STEPS.length - 1 ? '完成' : '下一步';
+                if (prevBtn) prevBtn.classList.toggle('invisible', spotlightStepIndex === 0);
+                const nextBtn = document.getElementById('spotlight-next-btn');
+                nextBtn.textContent = spotlightStepIndex === SPOTLIGHT_STEPS.length - 1 ? '完成' : '下一步';
+                // 第 5、7 步要用戶親手撳分頁先去到下一步，唔俾「下一步」掣
+                nextBtn.classList.toggle('invisible', !!step.allowClickNext);
+                nextBtn.disabled = !!step.allowClickNext;
+                nextBtn.style.pointerEvents = step.allowClickNext ? 'none' : '';
+                hole.classList.toggle('spotlight-pulse', !!step.allowClickNext);
 
                 card.style.opacity = '1';
                 card.style.transform = 'translateY(0) scale(1)';
-                const spaceBelow = innerH - (top + height);
-                if (spaceBelow > 180) {
-                    card.style.top = `${top + height + 14}px`;
-                    card.style.bottom = 'auto';
-                } else {
-                    card.style.top = 'auto';
-                    card.style.bottom = `${Math.max(16, innerH - top + 14)}px`;
-                }
             };
             requestAnimationFrame(() => requestAnimationFrame(applyPosition));
         }
@@ -2006,20 +2072,33 @@ svg{display:block;vertical-align:middle}
             const courseEl = document.getElementById('pass-course-name');
             if (courseEl) courseEl.textContent = `${svc.name} · ${pal.label.split('（')[0]}`;
         }
-        function saveDetailEdits() {
+        function saveDetailEdits(confirmedCountChange = false) {
             const client = clients.find(c => c.id === activeDetailClientId);
             if (!client) return;
             const newName = document.getElementById('edit-client-name').value.trim();
             if (!newName) { showToast('請輸入學員姓名', '⚠️'); document.getElementById('edit-client-name').focus(); return; }
+            const newTotal = Math.max(1, parseInt(document.getElementById('edit-client-total').value, 10) || client.total);
+            const newRemaining = Math.max(0, Math.min(newTotal, parseInt(document.getElementById('edit-client-remaining').value, 10) || 0));
+            const countChanged = newTotal !== client.total || newRemaining !== client.remaining;
+            if (countChanged && !confirmedCountChange) {
+                openGenericConfirm({
+                    title: '確認修改堂數？',
+                    desc: `${client.name} 的堂數將由「剩 ${client.remaining}/${client.total} 堂」改為「剩 ${newRemaining}/${newTotal} 堂」。紀錄會新增一條「手動修正」，不會視為購買套票。如屬續堂，請取消並使用「續堂」功能。`,
+                    confirmLabel: '確認修正',
+                    onConfirm: () => saveDetailEdits(true)
+                });
+                return;
+            }
+            const prevTotal = client.total;
+            const prevRemaining = client.remaining;
             client.name = newName;
             client.phone = document.getElementById('edit-client-phone').value.trim();
             client.tierColorId = document.getElementById('edit-client-tier').value || 'charcoal';
-            client.total = Math.max(1, parseInt(document.getElementById('edit-client-total').value, 10) || client.total);
-            const prevRemaining = client.remaining;
-            client.remaining = Math.max(0, Math.min(client.total, parseInt(document.getElementById('edit-client-remaining').value, 10) || 0));
-            if (client.remaining !== prevRemaining) {
+            client.total = newTotal;
+            client.remaining = newRemaining;
+            if (countChanged) {
                 if (!Array.isArray(client.history)) client.history = [];
-                client.history.unshift(makeHistoryEntry('adjustment', `手動修正剩餘堂數：${prevRemaining} → ${client.remaining} 堂`, TODAY_ISO, { delta: client.remaining - prevRemaining }));
+                client.history.unshift(makeHistoryEntry('adjustment', `手動修正堂數：剩餘 ${prevRemaining} → ${newRemaining} 堂，總堂數 ${prevTotal} → ${newTotal} 堂`, TODAY_ISO, { delta: newRemaining - prevRemaining }));
             }
             client.expiry = document.getElementById('edit-client-expiry').value || client.expiry;
             isDetailEditMode = false;
@@ -2033,6 +2112,8 @@ svg{display:block;vertical-align:middle}
         function deleteBookingItem(clientId, bookingId) {
             const client = clients.find(c => c.id === clientId);
             if (!client) return;
+            const target = ensureClientBookings(client).find(b => b.id === bookingId);
+            if (target && getBookingDoneCount(target) > 0) { showToast('此課堂已扣堂，不能刪除預約', '🔒'); return; }
             client.bookings = ensureClientBookings(client).filter(b => b.id !== bookingId);
             saveState();
             renderTodayView();
@@ -2404,6 +2485,45 @@ svg{display:block;vertical-align:middle}
                 ? 'shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-ink text-white transition-colors'
                 : 'shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors';
         }
+        let _devModeUnlocked = false;
+        let _devUnlockArmedUntil = 0;
+        let _devUnlockTapCount = 0;
+        let _versionPressTimer = null;
+        let _versionLongPressed = false;
+        function isDeveloperMode() {
+            if (_devModeUnlocked) return true;
+            return new URLSearchParams(window.location.search).get('demo') === '1';
+        }
+        function syncDeveloperModeUI() {
+            const row = document.getElementById('developer-tools-row');
+            if (!row) return;
+            const on = isDeveloperMode();
+            row.classList.toggle('hidden', !on);
+            row.classList.toggle('flex', on);
+        }
+        function versionPressStart() {
+            _versionLongPressed = false;
+            clearTimeout(_versionPressTimer);
+            _versionPressTimer = setTimeout(() => {
+                _versionLongPressed = true;
+                _devUnlockArmedUntil = Date.now() + 4000;
+                _devUnlockTapCount = 0;
+                if (navigator.vibrate) navigator.vibrate(30);
+            }, 2000);
+        }
+        function versionPressEnd() { clearTimeout(_versionPressTimer); }
+        function handleVersionTap() {
+            if (_versionLongPressed) { _versionLongPressed = false; return; }
+            if (Date.now() > _devUnlockArmedUntil) { _devUnlockTapCount = 0; return; }
+            _devUnlockTapCount += 1;
+            if (_devUnlockTapCount < 3) return;
+            _devUnlockTapCount = 0;
+            _devUnlockArmedUntil = 0;
+            _devModeUnlocked = !_devModeUnlocked;
+            if (!_devModeUnlocked && isDemoRecordMode) { isDemoRecordMode = false; syncDemoRecordModeUI(); renderTodayView(); }
+            syncDeveloperModeUI();
+            showToast(_devModeUnlocked ? '開發者模式已開啟' : '開發者模式已關閉', '🛠️');
+        }
         function toggleDemoRecordMode() {
             isDemoRecordMode = !isDemoRecordMode;
             syncDemoRecordModeUI();
@@ -2546,7 +2666,9 @@ svg{display:block;vertical-align:middle}
                         </div>
                         <p class="text-[11px] text-gray-400 mt-0.5 truncate">${esc(svc.name)}</p>
                     </button>
-                    <button type="button" onclick="openTimePicker('${c.id}', '${b.id}')" class="px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-ink tabular-nums shrink-0">${b.time || '19:00'}</button>
+                    ${isDone
+                        ? `<span class="px-2.5 py-1.5 rounded-xl bg-gray-50 text-xs font-bold text-gray-400 tabular-nums shrink-0" title="已扣堂，時間已鎖定">🔒 ${b.time || '19:00'}</span>`
+                        : `<button type="button" onclick="openTimePicker('${c.id}', '${b.id}')" class="px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-ink tabular-nums shrink-0">${b.time || '19:00'}</button>`}
                     <button type="button" onclick="deductLesson('${c.id}', '${b.id}')" class="shrink-0 w-12 h-12 rounded-full bg-ink hover:bg-gray-800 text-white text-sm font-bold flex items-center justify-center shadow-sm active:scale-95 transition-all">-1</button>
                 </div>`;
         }
@@ -2727,7 +2849,7 @@ svg{display:block;vertical-align:middle}
             if (isExpired(client) && !opts.confirmedExpired) {
                 openGenericConfirm({
                     title: '套票已到期',
-                    desc: `${client.name} 嘅套票已於 ${client.expiry} 到期。仍然要扣 1 堂嗎？`,
+                    desc: `${client.name} 的套票已於 ${client.expiry} 到期。仍然扣除 1 堂嗎？`,
                     confirmLabel: '仍然扣堂',
                     onConfirm: () => deductLesson(clientId, bookingId, { ...opts, confirmedExpired: true }),
                     onCancel: () => openRenewModal(client.id)
@@ -2738,7 +2860,7 @@ svg{display:block;vertical-align:middle}
             if (existingBooking && getBookingDoneCount(existingBooking) > 0 && !opts.confirmedRepeat) {
                 openGenericConfirm({
                     title: '再扣多一堂？',
-                    desc: `呢個預約已經扣咗 ${getBookingDoneCount(existingBooking)} 堂，${client.name} 而家剩 ${client.remaining} 堂。確定再扣多 1 堂嗎？`,
+                    desc: `此預約已扣除 ${getBookingDoneCount(existingBooking)} 堂，${client.name} 現剩 ${client.remaining} 堂。確定再扣除 1 堂嗎？`,
                     confirmLabel: '再扣 1 堂',
                     onConfirm: () => deductLesson(clientId, bookingId, { ...opts, confirmedRepeat: true })
                 });
@@ -2966,14 +3088,17 @@ svg{display:block;vertical-align:middle}
                 }
             }
             if (!listEl) return;
-            listEl.innerHTML = bookings.map(b => `
+            listEl.innerHTML = bookings.map(b => {
+                const done = getBookingDoneCount(b) > 0;
+                return `
                 <div class="bg-gray-50 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
-                    <span class="font-semibold text-ink tabular-nums">${esc(b.date)} · ${esc(b.time)}</span>
+                    <span class="font-semibold text-ink tabular-nums">${esc(b.date)} · ${esc(b.time)}${done ? ' <span class="text-emerald-700 font-bold">✓ 已扣堂</span>' : ''}</span>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="exportICSForBooking('${client.id}', '${b.id}')" class="text-blue-600 font-semibold">行事曆</button>
-                        <button type="button" onclick="deleteBookingItem('${client.id}', '${b.id}')" class="text-gray-400 hover:text-red-500 font-semibold">刪除</button>
+                        ${done ? '<span class="text-gray-300 font-semibold">🔒</span>' : `<button type="button" onclick="deleteBookingItem('${client.id}', '${b.id}')" class="text-gray-400 hover:text-red-500 font-semibold">刪除</button>`}
                     </div>
-                </div>`).join('');
+                </div>`;
+            }).join('');
         }
         function renderDetailCourseRecap(client) {
             const el = document.getElementById('detail-course-recap');
@@ -3415,13 +3540,13 @@ svg{display:block;vertical-align:middle}
                 if (!c) return showToast('請先建立新學員', '⚠️');
                 const date = document.getElementById('book-existing-date').value || selectedDateISO;
                 const time = document.getElementById('book-existing-time').value || '19:00';
-                confirmBookingAfterExpiry(c, date, () => {
+                confirmPastDateBooking(date, () => confirmBookingAfterExpiry(c, date, () => {
                     ensureClientBookings(c).push({ id: 'b_' + Date.now(), date, time, done: false });
                     saveState();
                     closeAddClientModal();
                     renderTodayView(true);
                     showToast(`已為 ${c.name} 安排預約`, '✓');
-                });
+                }));
                 return;
             }
             const nameEl = document.getElementById('new-client-name');
@@ -3440,6 +3565,7 @@ svg{display:block;vertical-align:middle}
             const time = document.getElementById('new-client-time').value || '19:00';
             const expiry = document.getElementById('new-client-expiry').value || '2027-03-31';
             const svc = getServiceById(serviceId);
+            confirmPastDateBooking(date, () => {
             clients.push({
                 id: 'c' + Date.now(), name, phone, serviceId: svc.id, course: svc.name, tierColorId,
                 nextDate: date, time, bookings: [{ id: 'b_' + Date.now(), date, time, done: false }],
@@ -3452,12 +3578,14 @@ svg{display:block;vertical-align:middle}
             renderTodayView(true);
             renderClientsList();
             showToast(`已新增學員「${name}」`, '✓');
+            });
         }
         function openTimePicker(clientId, bookingId) {
             const client = clients.find(c => c.id === clientId);
             if (!client) return;
             const b = ensureClientBookings(client).find(x => x.id === bookingId);
             if (!b) return;
+            if (getBookingDoneCount(b) > 0) { showToast('此課堂已扣堂，日期時間已鎖定', '🔒'); return; }
             isCreatingNewBooking = false;
             activeTimePickerClientId = clientId;
             activeTimePickerBookingId = bookingId;
@@ -3514,7 +3642,7 @@ svg{display:block;vertical-align:middle}
                 if (activeDetailClientId === client.id) renderDetailBookings(client);
                 showToast('已儲存預約時間', '✓');
             };
-            if (isCreatingNewBooking) confirmBookingAfterExpiry(client, date, finishSave);
+            if (isCreatingNewBooking) confirmPastDateBooking(date, () => confirmBookingAfterExpiry(client, date, finishSave));
             else finishSave();
         }
         function exportICS(item) {
@@ -3541,9 +3669,10 @@ svg{display:block;vertical-align:middle}
             const b = ensureClientBookings(client)[0] || { date: selectedDateISO, time: '19:00' };
             exportICS({ ...client, nextDate: b.date, time: b.time });
         }
-        const APP_VERSION = 'v2.6';
-        // 試用回饋接收端點（Google Apps Script / Formspree 等 POST URL）；未填之前意見只會存喺本機 outbox
-        const FEEDBACK_ENDPOINT = '';
+        const APP_VERSION = 'v2.6.7';
+        // 試用回饋經 Web3Forms 自動寄去 app 專用 email；access key 未填之前意見只會存喺本機 outbox
+        const FEEDBACK_ENDPOINT = 'https://api.web3forms.com/submit';
+        const FEEDBACK_ACCESS_KEY = '2e324f28-f725-4df3-9a65-903c009a2b42';
         const LAST_BACKUP_KEY = 'coachpass_last_backup_at';
         const BACKUP_SNOOZE_KEY = 'coachpass_backup_snooze_until';
         function backupReminderDue(lastBackupAt, snoozeUntil, now, hasRealData) {
@@ -3584,8 +3713,11 @@ svg{display:block;vertical-align:middle}
             const contactEl = document.getElementById('feedback-contact');
             const btn = document.getElementById('feedback-submit-btn');
             const message = (msgEl.value || '').trim();
-            if (!message) { showToast('寫少少意見先啦', '⚠️'); msgEl.focus(); return; }
+            if (!message) { showToast('請先填寫意見', '⚠️'); msgEl.focus(); return; }
             const payload = {
+                access_key: FEEDBACK_ACCESS_KEY,
+                subject: 'CoachPass 試用意見',
+                from_name: 'CoachPass Feedback',
                 message,
                 contact: (contactEl.value || '').trim(),
                 coach: userName || '',
@@ -3595,7 +3727,7 @@ svg{display:block;vertical-align:middle}
             btn.disabled = true;
             btn.textContent = '傳送中…';
             try {
-                if (!FEEDBACK_ENDPOINT) {
+                if (!FEEDBACK_ACCESS_KEY) {
                     const outbox = JSON.parse(localStorage.getItem('coachpass_feedback_outbox') || '[]');
                     outbox.push(payload);
                     localStorage.setItem('coachpass_feedback_outbox', JSON.stringify(outbox));
@@ -3603,22 +3735,54 @@ svg{display:block;vertical-align:middle}
                 } else {
                     const res = await fetch(FEEDBACK_ENDPOINT, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                         body: JSON.stringify(payload)
                     });
-                    if (!res.ok) throw new Error('feedback failed: ' + res.status);
-                    showToast('多謝你嘅意見，已傳送', '✓');
+                    const result = await res.json().catch(() => null);
+                    if (!res.ok || !result || result.success !== true) throw new Error('feedback failed: ' + res.status);
+                    showToast('意見已傳送，謝謝', '✓');
                 }
                 msgEl.value = '';
                 contactEl.value = '';
                 closeFeedback();
             } catch (e) {
-                showToast('傳送失敗，請檢查網絡再試', '⚠️');
+                try {
+                    const outbox = JSON.parse(localStorage.getItem('coachpass_feedback_outbox') || '[]');
+                    outbox.push(payload);
+                    localStorage.setItem('coachpass_feedback_outbox', JSON.stringify(outbox));
+                    msgEl.value = '';
+                    contactEl.value = '';
+                    closeFeedback();
+                    showToast('暫時未能傳送，意見已儲存，稍後自動重傳', '⚠️');
+                } catch (_) {
+                    showToast('傳送失敗，請檢查網絡再試', '⚠️');
+                }
             } finally {
                 btn.disabled = false;
                 btn.textContent = '傳送意見';
             }
         }
+        async function retryFeedbackOutbox() {
+            if (!FEEDBACK_ACCESS_KEY || !navigator.onLine) return;
+            let outbox;
+            try { outbox = JSON.parse(localStorage.getItem('coachpass_feedback_outbox') || '[]'); } catch (_) { return; }
+            if (!Array.isArray(outbox) || !outbox.length) return;
+            const remaining = [];
+            for (const item of outbox) {
+                try {
+                    const res = await fetch(FEEDBACK_ENDPOINT, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({ ...item, access_key: FEEDBACK_ACCESS_KEY })
+                    });
+                    const result = await res.json().catch(() => null);
+                    if (!res.ok || !result || result.success !== true) remaining.push(item);
+                } catch (_) { remaining.push(item); }
+            }
+            try { localStorage.setItem('coachpass_feedback_outbox', JSON.stringify(remaining)); } catch (_) {}
+        }
+        window.addEventListener('online', retryFeedbackOutbox);
+        document.addEventListener('DOMContentLoaded', () => setTimeout(retryFeedbackOutbox, 1500));
         function exportBackupJSON() {
             try {
                 saveState();
@@ -3727,6 +3891,7 @@ svg{display:block;vertical-align:middle}
                 renderTiersList();
                 renderMonthlyChart();
                 syncDemoRecordModeUI();
+                syncDeveloperModeUI();
                 syncServiceSelect();
                 syncMemberTierSelects();
                 initBottomSheetSwipe();
